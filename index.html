@@ -3547,6 +3547,253 @@ body.checkout-open #checkoutPage { min-height: 0; padding: clamp(12px,2vw,24px) 
 </style>
 <noscript><style>#aurenPromo .auren-promo-track{animation:none}</style></noscript>
 
+
+<style id="auren-home-promotion">
+.home-promotion{width:min(1260px,calc(100% - 44px));margin:28px auto 42px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:24px;align-items:center;overflow:hidden;background:#20221e;color:#f2efe5;border:1px solid #34372f;box-shadow:6px 6px 0 #a93d2d;}
+.home-promotion[hidden]{display:none!important}.home-promotion-copy{padding:clamp(22px,4vw,46px)}
+.home-promotion-kicker,.home-promotion-overline{display:block;font-size:9px;font-weight:900;letter-spacing:.17em;color:#e4ed55}
+.home-promotion-overline{margin:25px 0 8px;color:#c9c6b9}.home-promotion h2{font:400 clamp(34px,5vw,62px)/.98 "Anton","Impact",sans-serif;text-transform:uppercase;letter-spacing:-.02em;margin:0 0 13px;max-width:650px}
+.home-promotion-copy>p:not(.home-promotion-overline){font-size:12px;line-height:1.7;color:#d0cdbf;max-width:560px;margin:0 0 14px}
+.home-promotion-price{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:14px 0}.home-promotion-price strong{font-size:23px;color:#e4ed55}.home-promotion-price del{font-size:12px;color:#c9c6b9}.home-promotion-price span{font-size:10px;font-weight:900;color:#fff;background:#a93d2d;padding:5px 7px}
+.home-promotion-cta{border:1px solid #e4ed55;background:#e4ed55;color:#20221e;padding:12px 17px;font-size:10px;font-weight:900;letter-spacing:.06em;cursor:pointer}.home-promotion-cta:hover{background:#f3f6a4}
+.home-promotion-disclaimer{display:block;margin-top:12px;color:#aaa99e;font-size:8px;line-height:1.5}
+.home-promotion-visual{position:relative;min-height:290px;height:100%;border:0;background:#e7e1d4;display:grid;place-items:center;padding:28px;cursor:pointer;overflow:hidden}.home-promotion-visual img{width:100%;height:100%;max-height:340px;object-fit:contain}.home-promotion-badge{position:absolute;z-index:1;top:16px;left:16px;background:#a93d2d;color:#fff;padding:8px 10px;font-size:10px;font-weight:900;letter-spacing:.08em}
+@media(max-width:700px){.home-promotion{width:calc(100% - 28px);grid-template-columns:1fr;gap:0;margin:20px auto 30px}.home-promotion-copy{padding:23px 20px}.home-promotion h2{font-size:clamp(36px,11vw,54px)}.home-promotion-visual{min-height:210px;height:230px;padding:18px}.home-promotion-visual img{max-height:210px}}
+</style>
+
+
+<!-- AUREN PREMIUM EDITORIAL REDESIGN: visual layer only; existing markup and scripts remain intact. -->
+<style id="auren-premium-editorial-redesign">
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+:root{
+  --ink:#17251d!important;--paper:#f4f0e7!important;--cream:#f8f5ed!important;
+  --line:#ded8c9!important;--muted:#77796f!important;--g:#183b2d!important;
+  --g2:#274d3c!important;--gold:#b8955b!important;--rust:#a65e43!important;
+  --shadow:0 22px 60px rgba(29,43,33,.09)!important;
+  --serif:'Playfair Display',Georgia,serif!important;
+  --sans:'DM Sans',Inter,system-ui,sans-serif!important;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper)!important;color:var(--ink)!important;font-family:var(--sans)!important;letter-spacing:-.012em}
+::selection{background:#d8c39a;color:#17251d}
+#siteHeader{background:rgba(244,240,231,.94)!important;border-bottom:1px solid #d8d1c1!important;backdrop-filter:blur(18px)!important}
+#siteHeader .mast{min-height:76px}
+#siteHeader .wordmark{color:#183b2d!important;letter-spacing:-.075em!important}
+#siteHeader .mast-nav a,#siteHeader .mast-nav button{font-size:11px!important;letter-spacing:.045em!important;text-transform:uppercase!important;color:#4e5a50!important}
+#siteHeader .mast-nav a:hover,#siteHeader .mast-nav button:hover{color:#a17b43!important}
+#siteHeader .mast-actions button,#siteHeader .mast-actions a{border-radius:2px!important}
+.auren-promo{background:#183b2d!important;color:#e9e0ce!important;border-color:#183b2d!important}
+.auren-promo-label{color:#d3b77f!important;letter-spacing:.22em!important}
+.feature-spread{--cover:#183b2d!important;--letter:#f4f0e7!important;--signal:#d5b77b!important;--disc:#b5a17c!important;--record-ink:rgba(235,225,202,.22)!important;background:#183b2d!important}
+.feature-spread[data-edition="keyboard"],.feature-spread[data-edition="mouse"]{--cover:#183b2d!important;--letter:#f4f0e7!important;--signal:#d5b77b!important;--disc:#b5a17c!important;--record-ink:rgba(235,225,202,.22)!important}
+.poster{background:linear-gradient(115deg,#142e23 0%,#1c4030 55%,#253e31 100%)!important;color:#f4f0e7!important;border:0!important;min-height:520px;}
+.poster:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background:linear-gradient(90deg,transparent 49.9%,#e9dfc9 50%,transparent 50.1%),linear-gradient(0deg,transparent 49.9%,#e9dfc9 50%,transparent 50.1%);background-size:90px 90px;mask-image:linear-gradient(90deg,transparent,#000 65%)}
+.poster:after{content:"AUREN  /  OBJECTS FOR BETTER WORK";position:absolute;right:clamp(20px,4vw,60px);bottom:18px;color:#d9c69e88;font-size:8px;letter-spacing:.24em;pointer-events:none}
+.poster-inner{min-height:clamp(470px,42vw,620px)!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;gap:clamp(24px,5vw,90px)!important;padding-block:clamp(45px,6vw,84px)!important}
+.cover-copy{max-width:620px!important}
+.issue-line{font-size:9px!important;letter-spacing:.23em!important;color:#d4b77d!important}
+.issue-line .ink-rule{background:#c5a36b!important}
+#coverTitle{font-family:var(--serif)!important;font-weight:400!important;font-size:clamp(54px,7vw,100px)!important;line-height:.98!important;letter-spacing:-.065em!important;color:#f5f0e5!important;max-width:680px}
+#coverTitle .cover-ink{font-style:normal!important}
+.cover-deck{font-family:var(--sans)!important;font-size:clamp(13px,1.15vw,16px)!important;line-height:1.8!important;color:#d8dfd6!important;max-width:470px!important}
+.cover-actions{gap:12px!important;margin-top:30px!important}
+.poster-primary{background:#d6bd8b!important;color:#182d22!important;border:1px solid #d6bd8b!important;border-radius:2px!important;padding:14px 22px!important;font-size:10px!important;letter-spacing:.1em!important;text-transform:uppercase!important}
+.cover-actions>a{color:#f1eadb!important;font-size:10px!important;letter-spacing:.1em!important;text-transform:uppercase!important}
+.poster-art{filter:saturate(.82)!important}
+.plate{border:1px solid #d6c69b55!important;background:radial-gradient(circle at 50% 45%,#8e9a7b44,transparent 60%)!important}
+.cover-product{filter:drop-shadow(10px 24px 18px #07160f80)!important}
+#catalog{padding-top:clamp(54px,7vw,100px)!important}
+.catalog-head{border-top:1px solid #cfc7b6!important;padding-top:20px!important}
+.catalog-head h2,.about-block h2{font-family:var(--serif)!important;font-size:clamp(42px,5vw,68px)!important;letter-spacing:-.055em!important;color:#1b3024!important}
+.catalog-head h2 span,.about-block h2 span{color:#a77f49!important}
+.catalog-intro{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:24px!important;margin:15px 0 28px!important}
+.catalog-intro p{max-width:480px!important;font-size:13px!important;line-height:1.8!important;color:#6d7068!important}
+.catalog-note{font-size:9px!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:#8b7959!important}
+.catalog-tools{border-bottom:1px solid #d8d0bf!important;padding-bottom:16px!important}
+.chips button,.chip{border-radius:2px!important;letter-spacing:.08em!important;text-transform:uppercase!important;font-size:9px!important}
+.chips button.active,.chip.active{background:#183b2d!important;color:#f4f0e7!important;border-color:#183b2d!important}
+.filter-trigger,.btn,.product-back,.filter-panel button{border-radius:2px!important;letter-spacing:.06em!important;text-transform:uppercase!important}
+#products{gap:clamp(14px,2vw,28px)!important}
+#products .card{background:transparent!important;border:0!important;border-radius:0!important;padding:0 0 18px!important;box-shadow:none!important;position:relative!important}
+#products .card:hover{transform:translateY(-4px)!important;box-shadow:none!important}
+#products .visual{height:clamp(210px,23vw,310px)!important;background:#eae5d9!important;border:1px solid #e0d9c9!important;border-radius:2px!important;padding:22px!important}
+#products .visual:after{content:"AUREN / OBJECT";position:absolute;left:13px;bottom:11px;font-size:7px;letter-spacing:.2em;color:#7b796d}
+#products .visual img{mix-blend-mode:multiply!important;filter:saturate(.88)!important}
+#products .heart{border-radius:50%!important;background:#f7f3e9!important;border:1px solid #d9d0bd!important}
+#products .meta{font-size:8px!important;letter-spacing:.2em!important;color:#9a7b4d!important}
+#products .card h3{font-family:var(--serif)!important;font-size:clamp(17px,1.45vw,21px)!important;font-weight:500!important;line-height:1.25!important;letter-spacing:-.025em!important;color:#1b3024!important}
+#products .desc{font-size:11px!important;line-height:1.7!important;color:#77786f!important}
+#products .price{font-size:14px!important;letter-spacing:.015em!important;color:#244633!important}
+#products .card-actions .btn{border-radius:2px!important;font-size:8px!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+#products .card-actions .btn.primary{background:#183b2d!important;border-color:#183b2d!important}
+#products .compare-check{font-size:9px!important;color:#77786f!important}
+.about-block,.feature-hub,.v3-experience{margin-top:clamp(60px,8vw,110px)!important}
+.about-block{border-top:1px solid #d6cebd!important;padding-top:24px!important}
+.home-promotion{border-radius:2px!important;background:#183b2d!important}
+.home-promotion h2{font-family:var(--serif)!important;font-weight:400!important}
+/* Product detail and overlays */
+.product-page{background:#f4f0e7!important;color:#1b3024!important}
+.product-page-wrap{padding-top:24px!important;padding-bottom:70px!important}
+.product-topline{border-bottom:1px solid #d2c9b7!important}
+.product-edition,.product-crumb{font-size:9px!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#8c7957!important}
+#productPageContent h1,#productPageContent h2{font-family:var(--serif)!important;font-weight:400!important;letter-spacing:-.045em!important;color:#1b3024!important}
+#productPageContent .product-gallery,#productPageContent .product-hero-image{background:#eae5d9!important;border-radius:2px!important}
+#productPageContent button{border-radius:2px!important}
+dialog{border-radius:3px!important;background:#f8f5ed!important;color:#1b3024!important;box-shadow:0 30px 100px #101b1450!important}
+dialog .modal{background:#f8f5ed!important}
+dialog .modal-head{border-bottom:1px solid #e0d8c8!important;padding-bottom:14px!important}
+dialog h2{font-family:var(--serif)!important;font-weight:400!important}
+/* Admin: calm boutique operations console */
+#adminView{--admin-paper:#f2eee4!important;--admin-ink:#1b3024!important;--admin-accent:#c9ad78!important;background:#f2eee4!important;color:#1b3024!important}
+#adminView .admin-top{background:#f2eee4!important;border-bottom:1px solid #d3cbb9!important;padding:17px clamp(18px,4vw,58px)!important}
+#adminView .admin-brand{font-family:var(--serif)!important;font-size:31px!important;font-weight:500!important;letter-spacing:-.06em!important;color:#1b3024!important}
+#adminView .admin-brand i{color:#b18c54!important}
+#adminView .admin-brand small{font-family:var(--sans)!important;color:#8a806c!important;letter-spacing:.17em!important}
+#adminView .admin-session .badge{background:#e8dfcb!important;color:#5b4c32!important;border-radius:2px!important;letter-spacing:.1em!important}
+#adminView .admin-session button{border-radius:2px!important;border-color:#c9c0ae!important;color:#34483a!important;text-transform:uppercase!important;font-size:9px!important;letter-spacing:.08em!important}
+#adminView .admin-nav-trigger{background:#183b2d!important;border-color:#183b2d!important;color:#f3eddf!important;border-radius:0 3px 3px 0!important;box-shadow:8px 12px 28px #13281b20!important}
+#adminView .admin-nav-trigger[aria-expanded="true"]{background:#c9ad78!important;color:#1b3024!important;border-color:#c9ad78!important}
+#adminView .admin-fan{background:#183b2d!important;border:1px solid #345543!important;box-shadow:20px 25px 55px #101b1440!important}
+#adminView .admin-fan button{font-family:var(--sans)!important;letter-spacing:.06em!important}
+#adminView .admin-fan button.active,#adminView .admin-fan button[aria-current="page"]{background:#d2b783!important;color:#1b3024!important;border-color:#d2b783!important}
+#adminView .admin-main h1{font-family:var(--serif)!important;font-size:clamp(34px,4vw,52px)!important;font-weight:400!important;letter-spacing:-.055em!important;color:#1b3024!important}
+#adminView .admin-main .muted{font-size:11px!important;line-height:1.8!important;color:#77776c!important}
+#adminView .panel,#adminView .stat{background:#faf8f2!important;border:1px solid #e0d9ca!important;border-radius:3px!important;box-shadow:0 8px 24px #27382b08!important}
+#adminView .stat{padding:19px!important}
+#adminView .stat span{font-size:9px!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#827b6c!important}
+#adminView .stat strong{font-family:var(--serif)!important;font-weight:500!important;font-size:29px!important;color:#244633!important;letter-spacing:-.04em!important}
+#adminView .panel h2{font-family:var(--serif)!important;font-size:21px!important;font-weight:400!important;color:#243b2d!important}
+#adminView .admintable{font-size:11px!important}
+#adminView .admintable th{background:#eee9dd!important;color:#776e5c!important;font-size:8px!important;letter-spacing:.14em!important;padding:13px!important}
+#adminView .admintable td{padding:13px!important;color:#39473c!important;border-bottom:1px solid #e8e2d6!important}
+#adminView .admintable tr:hover td{background:#f6f1e6!important}
+#adminView .admintable button,#adminView .admintable select{border-radius:2px!important;border-color:#d8cfbd!important;background:#faf8f2!important;color:#34483a!important}
+#adminView .btn,#adminView button{transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+#adminView .btn.primary{background:#183b2d!important;border-color:#183b2d!important;color:#f6f1e7!important}
+#adminView .badge{border-radius:2px!important;letter-spacing:.06em!important}
+#adminView .admin-local-note{color:#8b806c!important;font-size:9px!important;letter-spacing:.08em!important}
+#adminView .loginbox{border-radius:3px!important;background:#faf8f2!important;border-color:#ded6c5!important}
+#adminView .loginbox h1{font-family:var(--serif)!important;font-weight:400!important}
+/* Review surfaces */
+.review-section{border-top:1px solid #d8cfbd!important}
+.review-item,.review-form,.review-score{border-radius:2px!important}
+.review-item{background:#faf8f2!important;border:1px solid #e3dccd!important;padding:16px!important}
+.review-item h4{font-family:var(--serif)!important;font-size:15px!important;font-weight:500!important}
+.review-item p{font-size:11px!important;line-height:1.75!important;color:#666c62!important}
+.review-score strong{font-family:var(--serif)!important;font-weight:400!important}
+.review-form{background:#eee9dd!important}
+/* Preserve existing motion while refining the surface */
+.btn,.card,.tool-card,.v3-tool,.poster-primary,.heart{transition-duration:.22s!important}
+:focus-visible{outline:2px solid #ad8b54!important;outline-offset:3px!important}
+@media(max-width:850px){
+ .poster-inner{min-height:0!important;grid-template-columns:1fr!important;gap:10px!important;padding-block:38px!important}
+ .cover-copy{max-width:100%!important}
+ #coverTitle{font-size:clamp(48px,12vw,76px)!important}
+ .poster-art{min-height:270px!important}
+ .catalog-intro{display:block!important}
+ #products .visual{height:clamp(170px,42vw,250px)!important}
+ #adminView .admin-main h1{font-size:37px!important}
+}
+@media(prefers-reduced-motion:reduce){.btn,.card,.tool-card,.v3-tool,.poster-primary,.heart{transition:none!important}}
+</style>
+
+<style id="auren-champagne-ivory-palette">
+/* AUREN PALETTE UPDATE: Champagne Ivory + Forest Green. Visual-only overrides. */
+:root{
+  --paper:#F4F0E6!important;
+  --auren-paper:#F4F0E6!important;
+  --cream:#FBFAF6!important;
+  --ink:#202A24!important;
+  --auren-ink:#202A24!important;
+  --line:#E7E2D5!important;
+  --soft:#E7E2D5!important;
+  --g:#173D31!important;
+  --g2:#285744!important;
+  --gold:#B99A65!important;
+  --rust:#B99A65!important;
+  --auren-rust:#B99A65!important;
+  --auren-acid:#B99A65!important;
+  --shadow:0 22px 60px rgba(23,61,49,.09)!important;
+}
+html,body{background:#F4F0E6!important;color:#202A24!important}
+#storefront{background:#F4F0E6!important;color:#202A24!important}
+#siteHeader{background:rgba(244,240,230,.94)!important;border-color:#E7E2D5!important}
+#siteHeader .mast,#siteHeader.is-compact .mast{background:rgba(251,250,246,.97)!important;border-color:#DCD5C6!important}
+#siteHeader .wordmark,#siteHeader .brand-letter{color:#173D31!important}
+#siteHeader .brand-letter:last-child,.end .wordmark span{color:#B99A65!important}
+#siteHeader .mast-nav a:hover,#siteHeader .mast-nav button:hover{color:#9A7C49!important}
+.auren-promo,#aurenPromo{background:#173D31!important;color:#F4F0E6!important;border-color:#173D31!important}
+.auren-promo-label,#aurenPromo .auren-promo-label{color:#D8C49A!important}
+.poster,.feature-spread{background:#173D31!important;color:#F4F0E6!important}
+.poster{background:linear-gradient(115deg,#102D23 0%,#173D31 58%,#285744 100%)!important}
+.poster-primary{background:#B99A65!important;border-color:#B99A65!important;color:#173D31!important}
+.issue-line,.catalog-note,.product-edition,.product-crumb{color:#9A7C49!important}
+.issue-line .ink-rule{background:#B99A65!important}
+#catalog{background:#F4F0E6!important}
+.catalog-head{border-color:#D8D1C2!important}
+.catalog-head h2,.about-block h2,#productPageContent h1,#productPageContent h2{color:#173D31!important}
+.catalog-head h2 span,.about-block h2 span{color:#9A7C49!important}
+.catalog-intro p,.catalog-intro span{color:#626B62!important}
+.catalog-tools{border-color:#D8D1C2!important}
+.chips button,.chip{color:#59665D!important}
+.chips button.active,.chip.active{background:#173D31!important;color:#FBFAF6!important;border-color:#173D31!important}
+.filter-trigger,.btn,.product-back,.filter-panel button{border-color:#D8D1C2!important}
+.btn.primary,#products .card-actions .btn.primary,#adminView .btn.primary{background:#173D31!important;border-color:#173D31!important;color:#FBFAF6!important}
+#products .visual,#productPageContent .product-gallery,#productPageContent .product-hero-image,.detail-photo,.visual{background:#E7E2D5!important;border-color:#DCD5C6!important}
+#products .card h3{color:#173D31!important}
+#products .meta{color:#9A7C49!important}
+#products .price{color:#285744!important}
+#products .desc,#products .compare-check{color:#68736A!important}
+#products .heart{background:#FBFAF6!important;border-color:#DCD5C6!important}
+#products .heart.on{color:#9A7C49!important;background:#F1EADB!important}
+.about-block,.review-section{border-color:#D8D1C2!important}
+.home-promotion{background:#173D31!important;border-color:#173D31!important;box-shadow:6px 6px 0 #B99A65!important;color:#F4F0E6!important}
+.home-promotion-kicker,.home-promotion-price strong,.home-promotion-cta{color:#173D31!important}
+.home-promotion-kicker{color:#D8C49A!important}
+.home-promotion-cta{background:#B99A65!important;border-color:#B99A65!important}
+.home-promotion-visual{background:#E7E2D5!important}
+.product-page{background:#F4F0E6!important;color:#202A24!important}
+.product-topline{border-color:#D8D1C2!important}
+dialog,dialog .modal{background:#FBFAF6!important;color:#202A24!important}
+dialog .modal-head{border-color:#E7E2D5!important}
+.review-item{background:#FBFAF6!important;border-color:#E7E2D5!important}
+.review-form{background:#E7E2D5!important}
+.review-item p{color:#626B62!important}
+.review-score strong{color:#173D31!important}
+.stars,.rating-line .stars{color:#B99A65!important}
+/* Admin workspace */
+#adminView{--admin-paper:#F4F0E6!important;--admin-ink:#202A24!important;--admin-accent:#B99A65!important;background:#F4F0E6!important;color:#202A24!important}
+#adminView .admin-top{background:#F4F0E6!important;border-color:#D8D1C2!important}
+#adminView .admin-brand,#adminView .admin-main h1{color:#173D31!important}
+#adminView .admin-brand i{color:#B99A65!important}
+#adminView .admin-brand small,#adminView .admin-local-note{color:#77796F!important}
+#adminView .admin-session .badge{background:#E7E2D5!important;color:#425247!important}
+#adminView .admin-session button{border-color:#D8D1C2!important;color:#34483A!important}
+#adminView .admin-nav-trigger{background:#173D31!important;border-color:#173D31!important;color:#FBFAF6!important}
+#adminView .admin-nav-trigger[aria-expanded="true"]{background:#B99A65!important;color:#173D31!important;border-color:#B99A65!important}
+#adminView .admin-fan{background:#173D31!important;border-color:#285744!important}
+#adminView .admin-fan button.active,#adminView .admin-fan button[aria-current="page"]{background:#B99A65!important;color:#173D31!important;border-color:#B99A65!important}
+#adminView .panel,#adminView .stat,#adminView .loginbox{background:#FBFAF6!important;border-color:#E7E2D5!important}
+#adminView .stat span{color:#77796F!important}
+#adminView .stat strong{color:#285744!important}
+#adminView .panel h2{color:#173D31!important}
+#adminView .admintable th{background:#E7E2D5!important;color:#59665D!important}
+#adminView .admintable td{color:#34483A!important;border-color:#E7E2D5!important}
+#adminView .admintable tr:hover td{background:#F4F0E6!important}
+#adminView .admintable button,#adminView .admintable select{background:#FBFAF6!important;border-color:#D8D1C2!important;color:#34483A!important}
+#adminView .admin-main .muted{color:#77796F!important}
+#adminView .badge{background:#E7E2D5!important;color:#425247!important}
+#adminView .warn{background:#F1EADB!important;color:#745D35!important}
+/* Form controls, secondary panels and footers */
+input,select,textarea,.field{background-color:#FBFAF6!important;border-color:#D8D1C2!important;color:#202A24!important}
+input:focus,select:focus,textarea:focus,.field:focus{border-color:#9A7C49!important;box-shadow:0 0 0 3px rgba(185,154,101,.15)!important}
+.summary,.builder-summary,.compare-summary,.assistant-note,.scanner-result{background:#E7E2D5!important;color:#34483A!important}
+.footer,.end{background:#102C23!important;color:#F4F0E6!important}
+.footer p,.footer a,.footbottom{color:#D5DED6!important}
+:focus-visible{outline-color:#B99A65!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
 </head>
 <body>
 
@@ -3650,6 +3897,21 @@ body.checkout-open #checkoutPage { min-height: 0; padding: clamp(12px,2vw,24px) 
   </div></div>
 </section>
 <div class="wrap">
+  <section id="homePromotion" class="home-promotion" aria-label="Promosi AUREN" hidden>
+    <div class="home-promotion-copy">
+      <span class="home-promotion-kicker">AUREN / PENAWARAN TERPILIH</span>
+      <p class="home-promotion-overline">KAMPANYE BERLANGSUNG</p>
+      <h2 id="homePromotionTitle">Pilihan perangkat dengan penawaran khusus.</h2>
+      <p id="homePromotionDescription">Jelajahi produk pilihan AUREN.</p>
+      <div class="home-promotion-price" id="homePromotionPrice"></div>
+      <button type="button" class="home-promotion-cta" id="homePromotionCta">Lihat penawaran ↗</button>
+      <small class="home-promotion-disclaimer" id="homePromotionDisclaimer">Informasi promosi mengikuti konfigurasi kampanye AUREN.</small>
+    </div>
+    <button type="button" class="home-promotion-visual" id="homePromotionVisual" aria-label="Lihat produk yang sedang dipromosikan">
+      <span class="home-promotion-badge" id="homePromotionBadge">PROMO</span>
+      <img id="homePromotionImage" alt="Produk promosi AUREN" loading="lazy" decoding="async">
+    </button>
+  </section>
   <section id="catalog" aria-labelledby="catalogTitle">
     <div class="catalog-head"><h2 id="catalogTitle">Rak perangkat<span>.</span></h2><span class="catalog-note"><i></i> Toko simulasi</span></div>
 <div class="catalog-intro">
@@ -4090,7 +4352,45 @@ const CATALOG=[
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/mice/pebble-mouse-2-m350s/edgykatrina/pebble-mouse-2-m350s-edgykatrina-coffee-cat-top-back-3qtr-angle-gallery-9.png",
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/mice/pebble-mouse-2-m350s/edgykatrina/pebble-mouse-2-m350s-edgykatrina-coffee-cat-bottom-angle-gallery-10.png"
     ],
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "Amazon US",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.amazon.com/clp/B0BT4GFFGR",
+        "rating": 4.6,
+        "ratingScale": "5-point",
+        "reviewCount": 7444,
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "HIGH",
+        "sampleSizeConfidenceLabel": "Tinggi",
+        "summary": "Agregat listing Amazon untuk Logitech Pebble Mouse 2 M350s: sekitar 4,6/5 dari ±7.444 penilaian."
+      },
+      {
+        "sourceName": "iMore",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.imore.com/mac/logitech-pebble-mouse-2-m350s-review-low-profile-low-comfort",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial dari iMore.",
+        "reviews": [
+          {
+            "reviewId": "editorial-imore-m350s",
+            "title": "Low profile, low comfort",
+            "author": "iMore",
+            "date": "2023-10-01",
+            "body": "Ulasan editorial iMore menilai Pebble Mouse 2 M350s murah, klik senyap, dan ringkas, tetapi bentuknya datar sehingga kurang nyaman, serta minim tombol yang dapat dikustomisasi.",
+            "sourceName": "iMore",
+            "sourceUrl": "https://www.imore.com/mac/logitech-pebble-mouse-2-m350s-review-low-profile-low-comfort",
+            "source": "iMore",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      }
+    ],
     "manufacturerSku": "910-008039",
     "manufacturerPartNumber": "910-008039"
   },
@@ -4723,7 +5023,78 @@ const CATALOG=[
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-keypad/gallery/mx-keypad-graphite-3qtr-front-left-angle-gallery-7-new.png",
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-keypad/gallery/mx-keypad-graphite-top-back-angle-gallery-10.png"
     ],
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "TechPowerUp",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.techpowerup.com/review/logitech-mx-keypad/",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial TechPowerUp.",
+        "reviews": [
+          {
+            "reviewId": "editorial-tpu-mx-keypad",
+            "title": "Logitech MX Keypad Review",
+            "author": "TechPowerUp",
+            "body": "TechPowerUp menggambarkan MX Keypad sebagai panel kontrol 11 tombol yang dirancang terutama untuk alur kerja AI dan pengembangan.",
+            "sourceName": "TechPowerUp",
+            "sourceUrl": "https://www.techpowerup.com/review/logitech-mx-keypad/",
+            "source": "TechPowerUp",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "TechPP",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://techpp.com/2026/10/17/logitech-mx-keypad-review/",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial TechPP.",
+        "reviews": [
+          {
+            "reviewId": "editorial-techpp-mx-keypad",
+            "title": "The Remote Control for Your AI Life",
+            "author": "TechPP",
+            "date": "2026-10-17",
+            "body": "TechPP menilai MX Keypad kompak, andal, dan fleksibel; pada harga $99,99 perangkat ini paling cocok untuk pengguna rutin pintasan/AI.",
+            "sourceName": "TechPP",
+            "sourceUrl": "https://techpp.com/2026/10/17/logitech-mx-keypad-review/",
+            "source": "TechPP",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "Creative Bloq",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.creativebloq.com/reviews/logitech-mx-keypad-review-can-nine-lcd-keys-take-the-pain-out-of-photoshop",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial Creative Bloq (pengujian di Photoshop).",
+        "reviews": [
+          {
+            "reviewId": "editorial-cbloq-mx-keypad",
+            "title": "Can nine LCD keys take the pain out of Photoshop?",
+            "author": "Creative Bloq",
+            "body": "Creative Bloq menyoroti sembilan tombol LCD dan 15 halaman yang berguna di Photoshop, dengan catatan koneksi hanya kabel dan penyiapan yang memakan waktu.",
+            "sourceName": "Creative Bloq",
+            "sourceUrl": "https://www.creativebloq.com/reviews/logitech-mx-keypad-review-can-nine-lcd-keys-take-the-pain-out-of-photoshop",
+            "source": "Creative Bloq",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      }
+    ],
     "manufacturerSku": "920-013889",
     "manufacturerPartNumber": "920-013889"
   },
@@ -4970,7 +5341,7 @@ const CATALOG=[
       "sourceType": "marketplace_customer_product_rating",
       "sourceName": "eBay (rating produk)",
       "sourceUrl": "https://www.ebay.com/p/13063135972",
-      "rating": 5.0,
+      "rating": 5,
       "ratingScale": "5-point",
       "reviewCount": 2,
       "checkedDate": "2026-12-03",
@@ -5052,7 +5423,54 @@ const CATALOG=[
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-mechanical/migration-assets-for-delorean-2025/gallery/mx-mechanical-fob-view-graphite-us.png",
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-mechanical/migration-assets-for-delorean-2025/gallery/mx-mechanical-bob-view-graphite-us.png"
     ],
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "RTINGS",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.rtings.com/keyboard/reviews/logitech/mx-mechanical",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial RTINGS (skor asli 7,4/10 untuk gaming, skala 10 poin — tidak dikonversi ke skala 5).",
+        "reviews": [
+          {
+            "reviewId": "editorial-rtings-mx-mechanical",
+            "title": "Logitech MX Mechanical Keyboard Review",
+            "author": "RTINGS",
+            "body": "RTINGS memberi skor gaming 7,4/10. Kelebihan: bodi kokoh dan nyaman untuk penggunaan lama. Kekurangan: terlalu besar untuk dibawa dan tidak ada aplikasi seluler.",
+            "sourceName": "RTINGS",
+            "sourceUrl": "https://www.rtings.com/keyboard/reviews/logitech/mx-mechanical",
+            "source": "RTINGS",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "PCMag",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.pcmag.com/reviews/logitech-mx-mechanical-keyboard",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial PCMag.",
+        "reviews": [
+          {
+            "reviewId": "editorial-pcmag-mx-mechanical",
+            "title": "Logitech MX Mechanical Keyboard Review",
+            "author": "PCMag",
+            "body": "PCMag menilai MX Mechanical tersedia dalam model full-size dan tenkeyless, nuansa mengetik tidak terlalu bising, backlight menarik, dan tiga pilihan jenis switch.",
+            "sourceName": "PCMag",
+            "sourceUrl": "https://www.pcmag.com/reviews/logitech-mx-mechanical-keyboard",
+            "source": "PCMag",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      }
+    ],
     "manufacturerSku": null,
     "manufacturerPartNumber": null
   },
@@ -5207,7 +5625,47 @@ const CATALOG=[
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/keyboards/solar-k980-keyboard-for-mac/off-white/gallery-images/signature-slim-solar+for-mac-wireless-keyboard-k980-off-white-3-qtr-right-3.png",
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/keyboards/solar-k980-keyboard-for-mac/off-white/gallery-images/signature-slim-solar+for-mac-wireless-keyboard-k980-off-white-3-qtr-left-5.png"
     ],
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "PCMag",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.pcmag.com/reviews/logitech-signature-slim-solar-plus-k980-keyboard",
+        "rating": 3.5,
+        "ratingScale": "5-point",
+        "reviewCount": 1,
+        "checkedDate": "2026-09-04",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "PCMag memberi 3,5/5 (Good). Kelebihan: baterai hingga ±10 tahun dan desain tanpa kabel; catatan catu sinar.",
+        "reviews": [
+          {
+            "reviewId": "editorial-pcmag-k980",
+            "title": "Logitech Signature Slim Solar+ K980 Keyboard Review",
+            "author": "PCMag",
+            "date": "2025-09-24",
+            "rating": 3.5,
+            "body": "PCMag menilai K980 3,5/5 (Good). Sorotan: masa pakai baterai hingga sekitar 10 tahun, desain tanpa kabel, dan pengisian dari cahaya; secara keseluruhan disebut cara yang baik memakai energi terbarukan.",
+            "sourceName": "PCMag",
+            "sourceUrl": "https://www.pcmag.com/reviews/logitech-signature-slim-solar-plus-k980-keyboard",
+            "source": "PCMag",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "Best Buy US",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.bestbuy.com/product/logitech-signature-slim-solar-k980-for-mac-wireless-bluetooth-solar-and-artificial-light-powered-keyboard-with-customizable-keys-graphite/J7H7ZYL3LY/sku/12833155/reviews",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "reviewCountLabel": "83% merekomendasikan",
+        "summary": "Best Buy menampilkan tingkat rekomendasi 83% untuk varian Mac; ulasan menyebut tombol halus dan responsif."
+      }
+    ],
     "manufacturerSku": "920-013787",
     "manufacturerPartNumber": "920-013787"
   },
@@ -5445,7 +5903,7 @@ const CATALOG=[
       "sourceType": "marketplace_customer_product_rating",
       "sourceName": "eBay (rating produk)",
       "sourceUrl": "https://www.ebay.com/p/6050212835",
-      "rating": 5.0,
+      "rating": 5,
       "ratingScale": "5-point",
       "reviewCount": 8,
       "checkedDate": "2026-12-03",
@@ -5526,7 +5984,32 @@ const CATALOG=[
       "https://resource.logitech.com/w_544%2Ch_466%2Car_7%3A6%2Cc_pad%2Cq_auto%2Cf_auto%2Cdpr_1.0/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-mechanical/gallery/mx-mechanical-mini/mx-mechanical-mini-keyboard-3qtr-graphite-us.png",
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-mechanical/gallery/mx-mechanical-mini/mx-mechanical-mini-keyboard-bottom-graphite-us.png"
     ],
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "Walmart US",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.walmart.com/reviews/product/280116848",
+        "rating": 4.7,
+        "ratingScale": "5-point",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Rating 4,7/5 dari ulasan pelanggan Walmart; ulasan menyebut daya tahan baterai luar biasa dan nuansa taktil, dengan keluhan pada keycap."
+      },
+      {
+        "sourceName": "LDLC",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.ldlc.com/en/reviews/PB00500374.html",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "ratingScale": "10-point",
+        "reviewCountLabel": "7/10 dari 9 ulasan",
+        "summary": "Skor pelanggan LDLC 7/10 dari 9 ulasan (skala 10 poin, tidak dikonversi ke skala 5); disebut responsif, kokoh, dan nyaman."
+      }
+    ],
     "manufacturerSku": null,
     "manufacturerPartNumber": null
   },
@@ -6167,7 +6650,7 @@ const CATALOG=[
       "sourceType": "marketplace_customer_product_rating",
       "sourceName": "eBay (rating produk)",
       "sourceUrl": "https://www.ebay.com/p/25067101711",
-      "rating": 5.0,
+      "rating": 5,
       "ratingScale": "5-point",
       "reviewCount": 1,
       "checkedDate": "2026-12-03",
@@ -7845,7 +8328,44 @@ const CATALOG=[
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/headsets/zone-vibe-pro/gallery/graphite/zone-vibe-pro-headset-graphite-side-angle-gallery-9.png",
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/headsets/zone-vibe-pro/gallery/graphite/zone-vibe-pro-headset-graphite-back-angle-gallery-10.png"
     ],
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "Best Buy US",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.bestbuy.com/product/logitech-zone-vibe-pro-wireless-headset-graphite-981-001713-gray/J7H7ZYL648/sku/13239932/reviews",
+        "rating": 4.8,
+        "ratingScale": "5-point",
+        "reviewCount": 19,
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Rating 4,8/5 dari 19 ulasan di Best Buy (sesuai sindikasi rating Logitech, SKU 981-001713)."
+      },
+      {
+        "sourceName": "Techlicious",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.techlicious.com/blog/logitech-zone-vibe-pro-hands-on/",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan hands-on Techlicious.",
+        "reviews": [
+          {
+            "reviewId": "editorial-techlicious-zone-vibe-pro",
+            "title": "I tested Logitech's new headset against two running power drills",
+            "author": "Techlicious",
+            "body": "Pengujian hands-on Techlicious (harga $259,99) mencatat mikrofon berbasis AI meredam kebisingan latar hingga 93%.",
+            "sourceName": "Techlicious",
+            "sourceUrl": "https://www.techlicious.com/blog/logitech-zone-vibe-pro-hands-on/",
+            "source": "Techlicious",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      }
+    ],
     "manufacturerSku": "981-001713",
     "manufacturerPartNumber": "981-001713"
   },
@@ -8839,7 +9359,77 @@ const CATALOG=[
       ],
       "note": "Gambar ditemukan melalui halaman produk resmi dan ditampilkan oleh image viewer. Akses browser produksi masih perlu diuji."
     },
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "Galaxus",
+        "sourceType": "community_review",
+        "sourceUrl": "https://www.galaxus.de/en/page/logitech-g325-review-comfy-fit-rubbish-mic-42013",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan komunitas Galaxus.",
+        "reviews": [
+          {
+            "reviewId": "community-galaxus-g325",
+            "title": "comfy fit, rubbish mic",
+            "author": "Galaxus",
+            "body": "Ulasan Galaxus menyimpulkan G325 nyaman dipakai, tetapi kualitas mikrofonnya buruk.",
+            "sourceName": "Galaxus",
+            "sourceUrl": "https://www.galaxus.de/en/page/logitech-g325-review-comfy-fit-rubbish-mic-42013",
+            "source": "Galaxus",
+            "reviewType": "community",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "Android Police",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.androidpolice.com/logitech-g325-lightspeed-review/",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial Android Police.",
+        "reviews": [
+          {
+            "reviewId": "editorial-androidpolice-g325",
+            "title": "The Logitech G325 Lightspeed headset is comfortable, but it misses the mark",
+            "author": "Android Police",
+            "body": "Android Police menilai G325 LIGHTSPEED nyaman digunakan, tetapi secara keseluruhan kurang memenuhi ekspektasi.",
+            "sourceName": "Android Police",
+            "sourceUrl": "https://www.androidpolice.com/logitech-g325-lightspeed-review/",
+            "source": "Android Police",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "Latest In Tech",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://latestintech.com/logitech-g325-lightspeed-review/",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial Latest In Tech.",
+        "reviews": [
+          {
+            "reviewId": "editorial-latestintech-g325",
+            "title": "Lightweight Wireless Gaming Done Right",
+            "author": "Latest In Tech",
+            "body": "Latest In Tech menyoroti desain ringan dan koneksi nirkabel LIGHTSPEED pada G325 sebagai nilai utamanya.",
+            "sourceName": "Latest In Tech",
+            "sourceUrl": "https://latestintech.com/logitech-g325-lightspeed-review/",
+            "source": "Latest In Tech",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      }
+    ],
     "manufacturerSku": "981-001522",
     "manufacturerPartNumber": "981-001522"
   },
@@ -9487,7 +10077,67 @@ const CATALOG=[
       ],
       "note": "Gambar ditemukan melalui halaman produk resmi dan ditampilkan oleh image viewer. Akses browser produksi masih perlu diuji."
     },
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "Macworld",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.macworld.com/article/3148343/logitech-signature-comfort-plus-combo-mk880-review-keyboard-mouse.html",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial Macworld.",
+        "reviews": [
+          {
+            "reviewId": "editorial-macworld-mk880",
+            "title": "Customizable keyboard & mouse",
+            "author": "Macworld",
+            "date": "2026-06-29",
+            "body": "Macworld memuji ergonomi nyaman dan kustomisasi ekstensif MK880, dengan catatan mouse yang khusus untuk pengguna tangan kanan.",
+            "sourceName": "Macworld",
+            "sourceUrl": "https://www.macworld.com/article/3148343/logitech-signature-comfort-plus-combo-mk880-review-keyboard-mouse.html",
+            "source": "Macworld",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "Tbreak",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://tbreak.com/logitech-signature-comfort-plus-mk880-review/",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial Tbreak.",
+        "reviews": [
+          {
+            "reviewId": "editorial-tbreak-mk880",
+            "title": "Great Software, Mushy Keys",
+            "author": "Tbreak",
+            "body": "Tbreak menilai perangkat lunak MK880 bagus, tetapi nuansa tuts terasa lembek (mushy).",
+            "sourceName": "Tbreak",
+            "sourceUrl": "https://tbreak.com/logitech-signature-comfort-plus-mk880-review/",
+            "source": "Tbreak",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "Tokopedia (Logitech Official Store)",
+        "sourceType": "marketplace_customer_rating",
+        "sourceUrl": "https://www.tokopedia.com/logitech/logitech-signature-comfort-plus-combo-mk880-wireless-keyboard-and-mouse-combo-keyboard-nyaman-ukuran-penuh-dengan-sandaran-telapak-tangan-klik-senyap-bluetooth-untuk-windows-dan-macos-1735980027565606340",
+        "rating": 5,
+        "ratingScale": "5-point",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Rating 5,0/5 pada toko resmi Logitech di Tokopedia (angka unit terjual, bukan jumlah ulasan pembeli)."
+      }
+    ],
     "manufacturerSku": "920-013969",
     "manufacturerPartNumber": "920-013969"
   },
@@ -9764,7 +10414,7 @@ const CATALOG=[
       "sourceType": "marketplace_customer_product_rating",
       "sourceName": "eBay (rating produk)",
       "sourceUrl": "https://www.ebay.com/p/9065499942",
-      "rating": 5.0,
+      "rating": 5,
       "ratingScale": "5-point",
       "reviewCount": 2,
       "checkedDate": "2026-12-03",
@@ -11161,7 +11811,48 @@ const CATALOG=[
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/mice/mx-master-4/gallery/mx-master-4-graphite-profile-angle-gallery-11.png",
       "https://resource.logitech.com/w_880,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/mice/mx-master-4/gallery/mx-master-4-graphite-bottom-angle-gallery-12.png"
     ],
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "Best Buy US",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.bestbuy.com/product/logitech-mx-master-4-wireless-laser-ergonomic-mouse-with-advanced-performance-haptic-feedback-wireless-pale-gray/J7H7ZYLG2X/sku/10986385/reviews",
+        "rating": 4.7,
+        "ratingScale": "5-point",
+        "reviewCount": 160,
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "MODERATE",
+        "sampleSizeConfidenceLabel": "Sedang",
+        "summary": "Rating 4,7/5 dari 160 ulasan di Best Buy; menyebut umpan balik haptic, baterai awet, dan koneksi nirkabel andal."
+      },
+      {
+        "sourceName": "PCMag",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.pcmag.com/reviews/logitech-mx-master-4",
+        "rating": 5,
+        "ratingScale": "5-point",
+        "reviewCount": 1,
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "PCMag memberi ulasan berjudul '5-Star Mouse' untuk MX Master 4.",
+        "reviews": [
+          {
+            "reviewId": "editorial-pcmag-mx-master-4",
+            "title": "A 5-Star Mouse You'll Definitely Want for Work",
+            "author": "PCMag",
+            "rating": 5,
+            "body": "PCMag memberi MX Master 4 ulasan berbintang penuh (5,0/5) dan menyebutnya mouse yang pasti diinginkan untuk bekerja.",
+            "sourceName": "PCMag",
+            "sourceUrl": "https://www.pcmag.com/reviews/logitech-mx-master-4",
+            "source": "PCMag",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      }
+    ],
     "manufacturerSku": "910-007558",
     "manufacturerPartNumber": "910-007558"
   },
@@ -11357,7 +12048,54 @@ const CATALOG=[
       ],
       "note": "Exact product variant page opened; image URLs were previewed from official manufacturer page. Production browser load remains unverified."
     },
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "PCMag",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.pcmag.com/reviews/logitech-signature-comfort-plus-m850-l",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial PCMag.",
+        "reviews": [
+          {
+            "reviewId": "editorial-pcmag-m850l",
+            "title": "Logitech Signature Comfort Plus M850 L Review",
+            "author": "PCMag",
+            "body": "PCMag menilai ergonomi M850 L terasa hampir sempurna untuk tangan berukuran sedang, dengan grip bertekstur karet di sisi untuk kenyamanan dan stabilitas.",
+            "sourceName": "PCMag",
+            "sourceUrl": "https://www.pcmag.com/reviews/logitech-signature-comfort-plus-m850-l",
+            "source": "PCMag",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      },
+      {
+        "sourceName": "Cult of Mac",
+        "sourceType": "editorial_review",
+        "sourceUrl": "https://www.cultofmac.com/reviews/logitech-signature-comfort-plus-m850-l-mk880-review",
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "EDITORIAL_REVIEW_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Ulasan editorial Cult of Mac.",
+        "reviews": [
+          {
+            "reviewId": "editorial-cultofmac-m850l",
+            "title": "Comfy mouse",
+            "author": "Cult of Mac",
+            "body": "Cult of Mac menyebut M850 L memenuhi janji 'kenyamanan' pada namanya tanpa berlebihan menuju bentuk yang janggal.",
+            "sourceName": "Cult of Mac",
+            "sourceUrl": "https://www.cultofmac.com/reviews/logitech-signature-comfort-plus-m850-l-mk880-review",
+            "source": "Cult of Mac",
+            "reviewType": "editorial",
+            "verified_purchase": null
+          }
+        ]
+      }
+    ],
     "manufacturerSku": "910-007709",
     "manufacturerPartNumber": "910-007709"
   },
@@ -11449,7 +12187,21 @@ const CATALOG=[
       ],
       "note": "Exact product variant page opened; image URLs were previewed from official manufacturer page. Production browser load remains unverified."
     },
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "Best Buy US",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.bestbuy.com/site/reviews/logitech-signature-comfort-m840-l-wireless-bluetooth-mouse-with-silent-clicks-and-customizable-buttons-wireless-black/6672998",
+        "rating": 4.9,
+        "ratingScale": "5-point",
+        "reviewCount": 25,
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Rating 4,9/5 dari 25 ulasan di Best Buy (varian hitam); menyebut ergonomi unggul, klik senyap, dan genggaman nyaman, dengan catatan sesekali masalah konektivitas Bluetooth."
+      }
+    ],
     "manufacturerSku": "910-007712",
     "manufacturerPartNumber": "910-007712"
   },
@@ -11730,7 +12482,34 @@ const CATALOG=[
       ],
       "note": "Exact product variant page opened; image URLs were previewed from official manufacturer page. Production browser load remains unverified."
     },
-    "externalReviewData": null,
+    "externalReviewData": [
+      {
+        "sourceName": "Amazon SG",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.amazon.sg/Logitech-Collection-Limited-Wireless-Colorful/dp/B099T9J1YN",
+        "rating": 4.6,
+        "ratingScale": "5-point",
+        "reviewCount": 1185,
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "HIGH",
+        "sampleSizeConfidenceLabel": "Tinggi",
+        "summary": "Rating 4,6/5 dari ±1.185 penilaian Amazon SG (varian Golden Garden); disebut berkualitas dan harga wajar."
+      },
+      {
+        "sourceName": "Best Buy US",
+        "sourceType": "retailer_customer_rating",
+        "sourceUrl": "https://www.bestbuy.com/product/logitech-design-mouse-limited-edition-wireless-optical-3-button-mouse-with-broad-compatibility-wireless-light-lilac/J7H7ZYL6XS/sku/6672999/reviews",
+        "rating": 4.8,
+        "ratingScale": "5-point",
+        "reviewCount": 38,
+        "checkedDate": "2026-12-09",
+        "verificationStatus": "PUBLISHED_RATING_FOUND",
+        "sampleSizeConfidence": "LOW",
+        "sampleSizeConfidenceLabel": "Rendah",
+        "summary": "Rating 4,8/5 dari 38 ulasan di Best Buy (varian Light Lilac); disebut ringan, mudah dipakai, dan terbuat baik."
+      }
+    ],
     "manufacturerSku": "910-007793",
     "manufacturerPartNumber": "910-007793"
   },
@@ -12708,6 +13487,144 @@ function save() {
   } catch { notify("Penyimpanan browser penuh atau tidak tersedia. Ekspor cadangan data melalui Pengaturan admin."); }
 }
 
+
+// Tambahkan 1.000 catatan transaksi contoh satu kali. Data ini tidak mewakili transaksi pelanggan aktual.
+function seedAurenSalesExamples(){
+  if(db.salesExamplesVersion===1) return;
+  const catalog=(db.products||[]).filter(p=>p&&p.id&&p.name&&Number(p.priceUSD)>0);
+  const buyers=DEMO_BUYERS;
+  const sellers=DEMO_SELLERS();
+  const couriers=DEMO_COURIERS;
+  if(!catalog.length||!buyers.length||!sellers.length||!couriers.length) return;
+  const rng=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453123;return x-Math.floor(x)};
+  const pick=(arr,n)=>arr[Math.floor(rng(n)*arr.length)%arr.length];
+  const streets=["Jl. Melati","Jl. Kenanga","Jl. Anggrek","Jl. Mawar","Jl. Diponegoro","Jl. Sudirman","Jl. Ahmad Yani","Jl. Pahlawan","Jl. Merdeka","Jl. Cendana"];
+  const services=["Reguler","Kargo","Ekspres","Same-day","Ambil di titik"];
+  const paymentMethods=["Transfer Bank","Virtual Account","QRIS","E-Wallet","Kartu Debit/Kredit","COD"];
+  const statuses=["Selesai","Selesai","Selesai","Dikirim","Diproses","Menunggu pembayaran","Dibatalkan"];
+  const created=[];
+  const now=Date.now();
+  for(let i=1;i<=1000;i++){
+    const buyer=buyers[i-1];
+    const chosenBrand=pick(sellers,i*3+2);
+    const sellerProducts=catalog.filter(p=>p.brand===chosenBrand.brand);
+    const pool=sellerProducts.length?sellerProducts:catalog;
+    const first=pick(pool,i*5+7);
+    const itemCount=1+Math.floor(rng(i*11+9)*Math.min(3,pool.length));
+    const selected=[first];
+    for(let j=1;j<itemCount;j++){
+      const candidate=pick(pool,i*31+j*17+13);
+      if(!selected.some(x=>x.id===candidate.id))selected.push(candidate);
+    }
+    const items=selected.map((p,j)=>({id:p.id,name:p.name,qty:1+Math.floor(rng(i*19+j*23+5)*3),price:Math.round(Number(p.priceUSD)*16000)}));
+    const subtotal=items.reduce((n,x)=>n+x.qty*x.price,0);
+    const shipping=[12000,16000,22000,28000,35000][Math.floor(rng(i*29+3)*5)];
+    const total=subtotal+shipping;
+    const status=pick(statuses,i*37+1);
+    const method=pick(paymentMethods,i*41+4);
+    const paymentStatus=status==="Menunggu pembayaran"?"Menunggu":status==="Dibatalkan"?"Dikembalikan": "Berhasil";
+    const daysAgo=Math.floor(rng(i*43+8)*365);
+    const orderDate=new Date(now-daysAgo*86400000-Math.floor(rng(i*47+2)*86400000));
+    const shipped=status==="Dikirim"||status==="Selesai";
+    const received=status==="Selesai";
+    const courier=pick(couriers,i*53+6);
+    const seller={
+      id:chosenBrand.id,
+      name:chosenBrand.brand+" Official Store",
+      storeName:chosenBrand.brand+" Official Store",
+      brand:chosenBrand.brand,
+      phone:"+62 800-0000-"+String(1000+Math.floor(rng(i*59+1)*8999)),
+      email:"store."+chosenBrand.brand.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"@example.test",
+      address:"Jl. Contoh No. "+(10+(i%180))+", "+chosenBrand.city
+    };
+    const courierName=courier.name.replace(/\s+Demo\b/i,"");
+    const shippedDate=new Date(orderDate.getTime()+86400000);
+    const receivedDate=new Date(shippedDate.getTime()+2*86400000);
+    created.push({
+      id:"AUR-INV-"+String(2026)+"-"+String(i).padStart(6,"0"),
+      date:orderDate.toISOString(),
+      customer:{id:buyer.id,name:buyer.name,email:buyer.email,phone:buyer.phone,city:buyer.city,address:pick(streets,i*61+4)+" No. "+(1+(i%190)),province:"Indonesia"},
+      seller,
+      items,
+      subtotal,
+      shipping,
+      total,
+      payment:method,
+      paymentStatus,
+      paid:paymentStatus==="Berhasil",
+      status,
+      shippingInfo:{
+        courierName,
+        driverName:"Petugas Pengiriman "+String(1+(i%35)).padStart(2,"0"),
+        phone:"+62 800-1111-"+String(1000+Math.floor(rng(i*67+3)*8999)),
+        service:courier.service||pick(services,i*71+2),
+        trackingNumber:shipped?"AURTRK"+String(i).padStart(10,"0"):"",
+        status:received?"Diterima":shipped?"Dalam perjalanan":status==="Dibatalkan"?"Dibatalkan":"Menunggu penjemputan",
+        shippedAt:shipped?shippedDate.toISOString().slice(0,10):"",
+        receivedAt:received?receivedDate.toISOString().slice(0,10):""
+      },
+      recordType:"example"
+    });
+  }
+  db.orders=[...created,...(db.orders||[])];
+  db.salesExamplesVersion=1;
+  save();
+}
+
+seedAurenSalesExamples();
+
+// Tambahkan satu ulasan contoh untuk setiap pembeli pada 1.000 pesanan awal.
+// Ulasan ini ditautkan ke produk dan invoice terkait, tetapi tidak diklaim sebagai testimoni pelanggan nyata.
+function seedAurenBuyerReviews(){
+  if(db.buyerReviewsExamplesVersion===1) return;
+  const orders=(db.orders||[]).filter(o=>o&&o.customer&&o.customer.id&&Array.isArray(o.items)&&o.items.length);
+  const target=orders.filter(o=>/^AUR-INV-2026-\d{6}$/.test(o.id)).slice(0,1000);
+  if(!target.length) return;
+  db.reviews=db.reviews||{};
+  const existing=new Set(Object.values(db.reviews).flatMap(list=>(Array.isArray(list)?list:[]).map(r=>r&&r.buyerId).filter(Boolean)));
+  const titles=[
+    "Produk sesuai kebutuhan","Pengalaman penggunaan baik","Kualitas produk memuaskan","Fungsi berjalan dengan baik",
+    "Sesuai deskripsi produk","Pengemasan cukup rapi","Produk mudah digunakan","Pengalaman belanja menyenangkan",
+    "Performa sesuai harapan","Produk layak dipertimbangkan"
+  ];
+  const bodies=[
+    "Produk berfungsi dengan baik dan sesuai informasi yang tercantum pada katalog.",
+    "Barang diterima dalam kondisi baik. Penggunaan awal berjalan sesuai kebutuhan.",
+    "Spesifikasi produk sesuai dengan informasi yang saya periksa sebelum memesan.",
+    "Produk dapat digunakan dengan baik untuk menunjang aktivitas sehari-hari.",
+    "Pengalaman pemesanan dan penerimaan barang berjalan sesuai alur yang ditampilkan.",
+    "Kualitas dan fungsi produk sesuai dengan kebutuhan penggunaan saya.",
+    "Informasi produk membantu proses pemilihan. Barang diterima dengan kondisi baik.",
+    "Produk bekerja sebagaimana mestinya dan sesuai dengan deskripsi katalog."
+  ];
+  const rng=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453123;return x-Math.floor(x)};
+  let added=0;
+  for(let i=0;i<target.length;i++){
+    const o=target[i], buyerId=o.customer.id;
+    if(existing.has(buyerId)) continue;
+    const item=o.items[Math.floor(rng((i+1)*83+17)*o.items.length)%o.items.length];
+    const rating=3+Math.floor(rng((i+1)*97+29)*3);
+    const date=new Date(Math.min(Date.now(),Date.parse(o.date)+(1+Math.floor(rng((i+1)*101+31)*6))*86400000));
+    const entry={
+      id:"AUR-REV-"+String(i+1).padStart(4,"0"),
+      name:o.customer.name,
+      rating,
+      title:titles[Math.floor(rng((i+1)*107+37)*titles.length)%titles.length],
+      body:bodies[Math.floor(rng((i+1)*109+41)*bodies.length)%bodies.length],
+      date:date.toISOString(),
+      source:"admin_generated_example",
+      verifiedPurchase:false,
+      buyerId,
+      orderId:o.id
+    };
+    db.reviews[item.id]=[entry,...(Array.isArray(db.reviews[item.id])?db.reviews[item.id]:[])];
+    existing.add(buyerId); added++;
+  }
+  db.buyerReviewsExamplesVersion=1;
+  save();
+}
+seedAurenBuyerReviews();
+
 function acknowledgeSelection(node) {
   if (!node || typeof node.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   try {
@@ -13283,7 +14200,7 @@ document.addEventListener("toggle",event=>{
 
 const catalogPicks = ['auren-028','auren-007','auren-052','auren-001','auren-084','auren-021','auren-029','auren-045'];
 const tones = ['rose','sage','lilac','sand'];
-const CATALOG_PAGE_SIZE = 12;
+const CATALOG_PAGE_SIZE = Number.MAX_SAFE_INTEGER; // Tampilkan seluruh produk aktif pada katalog.
 const catalogDefaults = {search:"",brand:"",sort:"curated",view:"all",minPrice:"",maxPrice:"",minRating:""};
 const catalogFieldNames = Object.keys(catalogDefaults);
 let visibleCount = CATALOG_PAGE_SIZE;
@@ -13506,7 +14423,7 @@ function adminLogin(){ $("#adminView").innerHTML=`<div class="loginbox" role="ma
 const adminTabs = [
   ["dashboard","Ringkasan","M3 3h7v7H3z M14 3h7v4h-7z M3 14h7v7H3z M14 11h7v10h-7z",70,-198],
   ["products","Produk & stok","M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10 M8 5l9 4",132,-137],
-  ["orders","Pesanan","M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6",171,-70],
+  ["orders","Penjualan","M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6",171,-70],
   ["reviews","Ulasan","M21 11a8 8 0 0 1-8 8H8l-5 3 1-6a8 8 0 1 1 17-5z M8 11h8",184,0],
   ["customers","Pembeli demo","M16 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M17 5a4 4 0 0 1 0 7 M18 15a4 4 0 0 1 3 4v2",171,70],
   ["reports","Laporan","M4 3v17h17 M8 16v-5 M13 16V7 M18 16v-8",132,137],
@@ -13579,8 +14496,145 @@ $("#adminView").addEventListener("keydown",e=>{
 function adminRender(){if(!adminRole){adminLogin();return}$("#adminView").innerHTML=adminShell();const c=$("#adminMain");if(adminTab==="dashboard")adminDashboard(c);if(adminTab==="products")adminProducts(c);if(adminTab==="orders")adminOrders(c);if(adminTab==="reviews")adminReviews(c);if(adminTab==="customers")adminCustomers(c);if(adminTab==="reports")adminReports(c);if(adminTab==="settings")adminSettings(c)}
 function adminDashboard(c){const total=db.orders.reduce((n,o)=>n+o.total,0),pending=db.orders.filter(o=>!o.status.startsWith("Selesai")&&!o.status.startsWith("Dibatalkan")).length;const bars=[...Array(6)].map((_,i)=>{const d=new Date();d.setMonth(d.getMonth()-5+i);return {m:d.toLocaleDateString("id-ID",{month:"short"}),v:db.orders.filter(o=>new Date(o.date).getMonth()===d.getMonth()&&new Date(o.date).getFullYear()===d.getFullYear()).reduce((n,o)=>n+o.total,0)}}),max=Math.max(1,...bars.map(x=>x.v));c.innerHTML=`<h1>Ringkasan dashboard</h1><p class="muted">Ikhtisar aktivitas toko demonstrasi pada browser ini.</p><div class="stats"><div class="stat"><span>Produk aktif</span><strong>${products().length}</strong></div><div class="stat"><span>Pembeli sintetis</span><strong>${DEMO_BUYERS.length.toLocaleString("id-ID")}</strong></div><div class="stat"><span>Pesanan demo</span><strong>${db.orders.length}</strong></div><div class="stat"><span>Perlu ditinjau</span><strong>${pending}</strong></div><div class="stat"><span>Nilai pesanan demo</span><strong style="font-size:17px">${rp(total)}</strong></div></div><div class="admin-overview-panels"><div class="panel"><h2>Nilai pesanan demo · enam bulan</h2><div class="bars${bars.some(x=>x.v)?"":" bars-empty"}">${bars.map(x=>`<div class="barcol"><div class="bar" style="height:${Math.max(3,x.v/max*100)}%"></div><small>${x.m}</small></div>`).join("")}</div><p class="muted">Data grafik berasal dari transaksi simulasi, bukan pendapatan aktual.</p></div><div class="panel"><h2>Pesanan terbaru</h2>${db.orders.length?`<div class="tablewrap"><table class="admintable"><tr><th>Nomor</th><th>Pelanggan</th><th>Status</th><th>Total</th></tr>${db.orders.slice(0,5).map(o=>`<tr><td data-col="Nomor">${esc(o.id)}</td><td data-col="Pelanggan">${esc(o.customer.name)}</td><td data-col="Status">${esc(o.status)}</td><td data-col="Total">${rp(o.total)}</td></tr>`).join("")}</table></div>`:"<p class='muted'>Belum ada pesanan demo.</p>"}</div></div>`}
 function adminProducts(c){c.innerHTML=`<h1>Produk & inventaris</h1><p class="muted">Kelola katalog lokal, harga referensi, dan stok simulasi.</p><div class="admin-toolbar"><input class="field" id="prodSearch" aria-label="Cari produk di inventaris" placeholder="Cari produk..."><button class="btn primary" id="newProduct">＋ Tambah produk</button></div><div class="panel tablewrap" tabindex="0" role="region" aria-label="Tabel stok produk" id="prodTable"></div>`;const draw=()=>{const q=$("#prodSearch").value.toLowerCase(),list=db.products.filter(p=>[p.name,p.brand,p.cat].join(" ").toLowerCase().includes(q));$("#prodTable").innerHTML=`<table class="admintable"><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Stok demo</th><th>Status</th><th>Aksi</th></tr>${list.map(p=>`<tr><td data-col="Produk"><b>${esc(p.name)}</b><br><small>${esc(p.brand)}</small></td><td data-col="Kategori">${esc(p.cat)}</td><td data-col="Harga">${price(p)}</td><td data-col="Stok demo">${esc(p.stock)}</td><td data-col="Status">${p.active===false?"Arsip":"Aktif"}</td><td data-col="Aksi"><button data-edit="${esc(p.id)}">Edit</button> <button data-archive="${esc(p.id)}">${p.active===false?"Aktifkan":"Arsipkan"}</button></td></tr>`).join("")}</table>`};$("#prodSearch").addEventListener("input",draw);draw()}
-function adminOrders(c){c.innerHTML=`<h1>Pesanan demo</h1><p class="muted">Ubah status untuk menguji alur operasional. Perubahan hanya berlaku di browser ini.</p><div class="panel tablewrap" tabindex="0" role="region" aria-label="Tabel pesanan"><table class="admintable"><tr><th>Nomor</th><th>Pelanggan</th><th>Total</th><th>Pembayaran</th><th>Status</th><th>Ubah status</th></tr>${db.orders.length?db.orders.map(o=>`<tr><td data-col="Nomor">${esc(o.id)}</td><td data-col="Pelanggan">${esc(o.customer.name)}</td><td data-col="Total">${rp(o.total)}</td><td data-col="Pembayaran">${esc(o.paymentStatus)}</td><td data-col="Status" data-order-status>${esc(o.status)}</td><td data-col="Ubah status"><select data-status="${esc(o.id)}"><option ${o.status.startsWith("Menunggu")?"selected":""}>Menunggu pembayaran</option><option ${o.status.startsWith("Diproses")?"selected":""}>Diproses · simulasi</option><option ${o.status.startsWith("Dikirim")?"selected":""}>Dikirim · simulasi</option><option ${o.status.startsWith("Selesai")?"selected":""}>Selesai · simulasi</option><option ${o.status.startsWith("Dibatalkan")?"selected":""}>Dibatalkan · simulasi</option></select></td></tr>`).join(""):`<tr><td colspan="6">Belum ada pesanan demo.</td></tr>`}</table></div>`}
-function adminReviews(c){const rows=Object.entries(db.reviews||{}).flatMap(([id,list])=>(Array.isArray(list)?list:[]).map((r,index)=>({id,r,index,product:get(id)}))).sort((a,b)=>new Date(b.r.date)-new Date(a.r.date));c.innerHTML=`<h1>Ulasan pelanggan</h1><p class="muted">Tinjau dan moderasi ulasan yang tersimpan di browser ini.</p><div class="panel tablewrap" tabindex="0" role="region" aria-label="Tabel ulasan"><table class="admintable"><tr><th>Produk</th><th>Penulis</th><th>Rating</th><th>Ulasan</th><th>Tanggal</th><th>Aksi</th></tr>${rows.length?rows.map(x=>`<tr><td data-col="Produk"><b>${esc(x.product?.name||x.id)}</b></td><td data-col="Penulis">${esc(x.r.name)}</td><td data-col="Rating">${Number(x.r.rating)||0}/5</td><td data-col="Ulasan">${esc(x.r.title||x.r.body)}</td><td data-col="Tanggal">${new Date(x.r.date).toLocaleDateString("id-ID")}</td><td data-col="Aksi"><button data-review-delete="${esc(x.id)}" data-review-index="${x.index}">Hapus</button></td></tr>`).join(""):`<tr><td colspan="6">Belum ada ulasan.</td></tr>`}</table></div><div class="notice">Ulasan demo belum memiliki verifikasi pembelian. Moderasi hanya menghapus data lokal pada browser ini.</div>`}
+function adminOrders(c){
+  const money=v=>rp(Number(v)||0);
+  const safe=v=>esc(v==null||v===""?"Belum diisi":String(v));
+  let currentPage=1;
+  const pageSize=20;
+  c.innerHTML=`<h1>Data penjualan</h1>
+  <p class="muted">Kelola informasi pembeli, penjual, barang, kurir, pembayaran, dan status pengiriman pada setiap transaksi.</p>
+  <div class="notice" style="margin:12px 0"><b>Data contoh:</b> Terdapat 1.000 catatan pesanan untuk melihat alur, menguji pencarian, dan meninjau tampilan laporan. Catatan ini bukan transaksi pelanggan aktual.</div>
+  <div class="stats">
+    <div class="stat"><span>Total transaksi</span><strong id="salesTotalCount">${db.orders.length.toLocaleString("id-ID")}</strong></div>
+    <div class="stat"><span>Total nilai penjualan</span><strong id="salesTotalValue" style="font-size:17px">${money(db.orders.reduce((n,o)=>n+(Number(o.total)||0),0))}</strong></div>
+    <div class="stat"><span>Menunggu diproses</span><strong id="salesPendingCount">${db.orders.filter(o=>!o.status.startsWith("Selesai")&&!o.status.startsWith("Dibatalkan")).length}</strong></div>
+    <div class="stat"><span>Data kurir belum lengkap</span><strong>${db.orders.filter(o=>!o.shippingInfo?.courierName).length}</strong></div>
+  </div>
+  <div class="admin-toolbar">
+    <input class="field" id="salesSearch" aria-label="Cari penjualan" placeholder="Cari invoice, pembeli, produk, atau kurir...">
+    <select class="field" id="salesStatusFilter" aria-label="Filter status transaksi"><option value="">Semua status transaksi</option><option>Menunggu pembayaran</option><option>Diproses</option><option>Dikirim</option><option>Selesai</option><option>Dibatalkan</option></select>
+    <button class="btn" id="salesExport">Ekspor CSV</button>
+  </div>
+  <div id="salesRecords"></div>
+  <div class="admin-toolbar" style="align-items:center;justify-content:space-between">
+    <span class="muted" id="salesPageInfo">Halaman 1</span>
+    <div style="display:flex;gap:8px"><button class="btn" id="salesPrev" type="button">← Sebelumnya</button><button class="btn primary" id="salesNext" type="button">Berikutnya →</button></div>
+  </div>`;
+  const draw=()=>{
+    const q=($("#salesSearch")?.value||"").toLowerCase().trim();
+    const status=$("#salesStatusFilter")?.value||"";
+    const rows=db.orders.filter(o=>{
+      const text=[o.id,o.customer?.name,o.customer?.email,o.customer?.phone,o.customer?.address,o.customer?.city,
+        ...(o.items||[]).flatMap(i=>[i.name,i.id]),o.seller?.name,o.seller?.storeName,o.shippingInfo?.courierName,o.shippingInfo?.trackingNumber].join(" ").toLowerCase();
+      return (!q||text.includes(q))&&(!status||String(o.status||"").startsWith(status));
+    });
+    const pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
+    currentPage=Math.min(Math.max(1,currentPage),pageCount);
+    const visible=rows.slice((currentPage-1)*pageSize,currentPage*pageSize);
+    $("#salesRecords").innerHTML=visible.length?visible.map(o=>{
+      const seller=o.seller||(o.seller={name:"Auren",storeName:"Auren",phone:"",email:"",address:""});
+      const ship=o.shippingInfo||(o.shippingInfo={courierName:"",driverName:"",phone:"",service:"",trackingNumber:"",status:"Belum diproses",shippedAt:"",receivedAt:""});
+      const items=(o.items||[]).map(i=>`<tr><td data-col="Barang">${safe(i.name)}</td><td data-col="SKU / ID">${safe(i.id)}</td><td data-col="Jumlah">${Number(i.qty)||0}</td><td data-col="Harga satuan">${money(i.price)}</td><td data-col="Subtotal">${money((Number(i.qty)||0)*(Number(i.price)||0))}</td></tr>`).join("");
+      const field=(label,key,value,section="shippingInfo",type="text")=>`<label>${label}<input class="field" style="height:36px;margin-top:5px" type="${type}" data-sale-field="${section}.${key}" data-order-id="${esc(o.id)}" value="${esc(value||"")}" placeholder="Belum diisi"></label>`;
+      return `<section class="panel" style="margin:14px 0">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <div><span class="badge">Invoice ${safe(o.id)}</span><p class="muted" style="margin:7px 0 0">Tanggal transaksi: ${safe(o.date?new Date(o.date).toLocaleString("id-ID"):"")}</p></div>
+          <div><b style="color:var(--g)">${money(o.total)}</b></div>
+        </div>
+        <div class="admin-overview-panels" style="margin-top:14px">
+          <div class="panel"><h2>Data pembeli</h2><p><b>${safe(o.customer?.name)}</b></p><p class="muted">${safe(o.customer?.phone)} · ${safe(o.customer?.email)}</p><p class="muted">${safe(o.customer?.address)}, ${safe(o.customer?.city)}</p></div>
+          <div class="panel"><h2>Data penjual</h2><div class="formgrid">
+            ${field("Nama penjual","name",seller.name,"seller")}
+            ${field("Nama toko","storeName",seller.storeName,"seller")}
+            ${field("Nomor telepon","phone",seller.phone,"seller","tel")}
+            ${field("Email","email",seller.email,"seller","email")}
+            <label class="wide">Alamat toko<input class="field" style="height:36px;margin-top:5px" data-sale-field="seller.address" data-order-id="${esc(o.id)}" value="${esc(seller.address||"")}" placeholder="Masukkan alamat toko"></label>
+          </div></div>
+        </div>
+        <div class="panel"><h2>Rincian barang</h2><div class="tablewrap"><table class="admintable"><tr><th>Nama barang</th><th>SKU / ID</th><th>Jumlah</th><th>Harga satuan</th><th>Subtotal</th></tr>${items||'<tr><td colspan="5">Tidak ada rincian barang.</td></tr>'}</table></div></div>
+        <div class="panel"><h2>Data kurir dan pengiriman</h2><div class="formgrid">
+          ${field("Nama perusahaan kurir","courierName",ship.courierName)}
+          ${field("Nama petugas kurir","driverName",ship.driverName)}
+          ${field("Nomor telepon kurir","phone",ship.phone,"shippingInfo","tel")}
+          ${field("Jenis layanan","service",ship.service)}
+          ${field("Nomor resi","trackingNumber",ship.trackingNumber)}
+          ${field("Status pengiriman","status",ship.status)}
+          ${field("Tanggal dikirim","shippedAt",ship.shippedAt,"shippingInfo","date")}
+          ${field("Tanggal diterima","receivedAt",ship.receivedAt,"shippingInfo","date")}
+        </div></div>
+        <div class="admin-toolbar"><span class="muted">Pembayaran: <b>${safe(o.payment)}</b> · ${safe(o.paymentStatus)} · Ongkir: ${money(o.shipping)}</span>
+        <label class="muted">Status transaksi <select class="field" style="height:36px;min-width:220px" data-status="${esc(o.id)}"><option ${o.status.startsWith("Menunggu")?"selected":""}>Menunggu pembayaran</option><option ${o.status.startsWith("Diproses")?"selected":""}>Diproses</option><option ${o.status.startsWith("Dikirim")?"selected":""}>Dikirim</option><option ${o.status.startsWith("Selesai")?"selected":""}>Selesai</option><option ${o.status.startsWith("Dibatalkan")?"selected":""}>Dibatalkan</option></select></label></div>
+      </section>`;
+    }).join(""):'<div class="panel"><p class="muted">Tidak ada transaksi yang sesuai dengan pencarian.</p></div>';
+    $("#salesPageInfo").textContent=`Menampilkan ${rows.length?((currentPage-1)*pageSize+1):0}–${Math.min(currentPage*pageSize,rows.length)} dari ${rows.length.toLocaleString("id-ID")} transaksi · Halaman ${currentPage} dari ${pageCount}`;
+    $("#salesPrev").disabled=currentPage<=1;
+    $("#salesNext").disabled=currentPage>=pageCount;
+  };
+  $("#salesSearch").addEventListener("input",()=>{currentPage=1;draw()});
+  $("#salesStatusFilter").addEventListener("change",()=>{currentPage=1;draw()});
+  $("#salesPrev").addEventListener("click",()=>{currentPage--;draw();$("#salesRecords").scrollIntoView({block:"start",behavior:"smooth"})});
+  $("#salesNext").addEventListener("click",()=>{currentPage++;draw();$("#salesRecords").scrollIntoView({block:"start",behavior:"smooth"})});
+  $("#salesExport").addEventListener("click",()=>{
+    const header=["Invoice","Tanggal","Nama Pembeli","Telepon Pembeli","Email Pembeli","Alamat Pembeli","Nama Penjual","Nama Toko","Telepon Penjual","Email Penjual","Barang","SKU/ID Barang","Jumlah","Harga Satuan","Subtotal Barang","Total Transaksi","Metode Pembayaran","Status Pembayaran","Nama Kurir","Petugas Kurir","Telepon Kurir","Layanan","Nomor Resi","Status Pengiriman","Tanggal Dikirim","Tanggal Diterima","Status Transaksi","Jenis Catatan"];
+    const lines=[header,...db.orders.flatMap(o=>(o.items||[]).map(i=>[o.id,o.date,o.customer?.name,o.customer?.phone,o.customer?.email,[o.customer?.address,o.customer?.city].filter(Boolean).join(", "),o.seller?.name||"Auren",o.seller?.storeName||"Auren",o.seller?.phone,o.seller?.email,i.name,i.id,i.qty,i.price,(Number(i.qty)||0)*(Number(i.price)||0),o.total,o.payment,o.paymentStatus,o.shippingInfo?.courierName,o.shippingInfo?.driverName,o.shippingInfo?.phone,o.shippingInfo?.service,o.shippingInfo?.trackingNumber,o.shippingInfo?.status,o.shippingInfo?.shippedAt,o.shippingInfo?.receivedAt,o.status,o.recordType==="example"?"Data contoh":"Pesanan pengguna"]))];
+    const linesCsv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    download("\uFEFF"+linesCsv,"Auren_Data_Penjualan.csv","text/csv;charset=utf-8");
+  });
+  draw();
+}
+function adminReviews(c){
+  let page=1;
+  const pageSize=25;
+  const allRows=()=>Object.entries(db.reviews||{}).flatMap(([id,list])=>(Array.isArray(list)?list:[]).map((r,index)=>({id,r,index,product:get(id)}))).sort((a,b)=>new Date(b.r.date)-new Date(a.r.date));
+  c.innerHTML=`<h1>Ulasan pelanggan</h1>
+    <p class="muted">Daftar ulasan yang terhubung dengan produk, pembeli, dan nomor pesanan.</p>
+    <div class="stats">
+      <div class="stat"><span>Total ulasan</span><strong id="reviewTotalCount">0</strong></div>
+      <div class="stat"><span>Pembeli dengan ulasan</span><strong id="reviewBuyerCount">0</strong></div>
+      <div class="stat"><span>Rata-rata rating</span><strong id="reviewAverage">0/5</strong></div>
+      <div class="stat"><span>Ulasan pada halaman</span><strong id="reviewPageCount">0</strong></div>
+    </div>
+    <div class="admin-toolbar">
+      <input class="field" id="reviewSearch" type="search" aria-label="Cari ulasan" placeholder="Cari nama, ID pembeli, invoice, atau produk...">
+      <select class="field" id="reviewRatingFilter" aria-label="Filter rating"><option value="">Semua rating</option><option value="5">5 bintang</option><option value="4">4 bintang</option><option value="3">3 bintang</option><option value="2">2 bintang</option><option value="1">1 bintang</option></select>
+      <button class="btn" id="reviewExport">Ekspor CSV</button>
+    </div>
+    <div class="panel tablewrap" tabindex="0" role="region" aria-label="Tabel ulasan pelanggan" id="reviewTable"></div>
+    <div class="admin-toolbar" style="align-items:center;justify-content:space-between">
+      <span class="muted" id="reviewPageInfo">Halaman 1</span>
+      <div style="display:flex;gap:8px"><button class="btn" id="reviewPrev" type="button">← Sebelumnya</button><button class="btn primary" id="reviewNext" type="button">Berikutnya →</button></div>
+    </div>
+    <div class="notice">Ulasan yang dibuat otomatis untuk pengujian antarmuka ditandai sebagai data contoh dan bukan testimoni pelanggan nyata. Ulasan pengguna tetap dapat dikelola terpisah.</div>`;
+  const draw=()=>{
+    const rows=allRows();
+    const q=($('#reviewSearch').value||'').toLowerCase().trim();
+    const rating=$('#reviewRatingFilter').value;
+    const filtered=rows.filter(x=>{
+      const hay=[x.r.name,x.r.buyerId,x.r.orderId,x.product?.name,x.r.title,x.r.body].join(' ').toLowerCase();
+      return (!q||hay.includes(q))&&(!rating||String(Number(x.r.rating)||0)===rating);
+    });
+    const buyers=new Set(rows.map(x=>x.r.buyerId).filter(Boolean));
+    const avg=rows.length?rows.reduce((n,x)=>n+(Number(x.r.rating)||0),0)/rows.length:0;
+    $('#reviewTotalCount').textContent=rows.length.toLocaleString('id-ID');
+    $('#reviewBuyerCount').textContent=buyers.size.toLocaleString('id-ID');
+    $('#reviewAverage').textContent=avg.toFixed(2).replace('.',',')+'/5';
+    const pages=Math.max(1,Math.ceil(filtered.length/pageSize)); page=Math.min(page,pages);
+    const visible=filtered.slice((page-1)*pageSize,page*pageSize);
+    $('#reviewPageCount').textContent=visible.length.toLocaleString('id-ID');
+    $('#reviewTable').innerHTML=visible.length?`<table class="admintable"><tr><th>Produk</th><th>Pembeli</th><th>ID Pembeli</th><th>Invoice</th><th>Rating</th><th>Ulasan</th><th>Tanggal</th><th>Aksi</th></tr>${visible.map(x=>`<tr><td data-col="Produk"><b>${esc(x.product?.name||x.id)}</b></td><td data-col="Pembeli">${esc(x.r.name||'')}</td><td data-col="ID Pembeli">${esc(x.r.buyerId||'—')}</td><td data-col="Invoice">${esc(x.r.orderId||'—')}</td><td data-col="Rating">${Number(x.r.rating)||0}/5</td><td data-col="Ulasan">${esc((x.r.title?x.r.title+' · ':'')+(x.r.body||''))}</td><td data-col="Tanggal">${x.r.date?new Date(x.r.date).toLocaleDateString('id-ID'):'—'}</td><td data-col="Aksi"><button data-review-delete="${esc(x.id)}" data-review-index="${x.index}">Hapus</button></td></tr>`).join('')}</table>`:`<p class="muted">Tidak ada ulasan yang sesuai dengan filter.</p>`;
+    $('#reviewPageInfo').textContent=`Menampilkan ${filtered.length?((page-1)*pageSize+1):0}–${Math.min(page*pageSize,filtered.length)} dari ${filtered.length.toLocaleString('id-ID')} ulasan · Halaman ${page}/${pages}`;
+    $('#reviewPrev').disabled=page<=1; $('#reviewNext').disabled=page>=pages;
+  };
+  $('#reviewSearch').addEventListener('input',()=>{page=1;draw()});
+  $('#reviewRatingFilter').addEventListener('change',()=>{page=1;draw()});
+  $('#reviewPrev').addEventListener('click',()=>{page=Math.max(1,page-1);draw()});
+  $('#reviewNext').addEventListener('click',()=>{page++;draw()});
+  $('#reviewExport').addEventListener('click',()=>{
+    const rows=allRows();
+    exportTableCsv([['ID Ulasan','ID Pesanan','ID Pembeli','Nama Pembeli','ID Produk','Nama Produk','Rating','Judul','Komentar','Tanggal','Jenis Data'],...rows.map(x=>[x.r.id||'',x.r.orderId||'',x.r.buyerId||'',x.r.name||'',x.id,x.product?.name||x.id,x.r.rating||'',x.r.title||'',x.r.body||'',x.r.date||'',x.r.source==='admin_generated_example'?'Contoh pengujian':'Ulasan pengguna'])],'auren-ulasan-pelanggan.csv');
+  });
+  draw();
+}
 
 function adminCustomers(c){
  const totalSpend=DEMO_BUYERS.reduce((n,b)=>n+b.spend,0);
@@ -13739,7 +14793,22 @@ for(const key of ["minPrice","maxPrice"]) document.getElementById(key).addEventL
 $("#minRating").addEventListener("change",render);
 $("#cartDialog").addEventListener("change",e=>{if(e.target.name==="shipping"){const fee=Number(e.target.value);$("#shipValue").textContent=rp(fee);$("#grandValue").textContent=rp(subtotal()+fee)}});
 $("#cartDialog").addEventListener("submit",e=>{if(e.target.id!=="checkoutForm")return;e.preventDefault();const f=e.target;if(!f.reportValidity())return;const d=new FormData(f),items=entries().map(([id,q])=>({id,name:get(id).name,qty:q,price:get(id).priceUSD*RATE})),ship=Number(d.get("shipping")),sub=subtotal(),o={id:"AUR-DEMO-"+Date.now().toString(36).toUpperCase(),date:new Date().toISOString(),customer:{name:d.get("name"),email:d.get("email"),phone:d.get("phone"),city:d.get("city"),address:d.get("address")},items,subtotal:sub,shipping:ship,total:sub+ship,payment:d.get("payment"),paymentStatus:"Belum dibayar · simulasi",status:"Menunggu pembayaran"};db.orders.unshift(o);currentOrder=o.id;db.cart={};save();render();cartPage="payment";cartRender()});
-$("#adminView").addEventListener("change",e=>{if(e.target.matches("[data-status]")){const o=db.orders.find(x=>x.id===e.target.dataset.status);if(o){o.status=e.target.value;e.target.closest("tr").querySelector("[data-order-status]").textContent=o.status;save();notify("Status pesanan demo diperbarui")}}});
+$("#adminView").addEventListener("change",e=>{
+  if(e.target.matches("[data-sale-field]")){
+    const o=db.orders.find(x=>x.id===e.target.dataset.orderId);
+    if(o){
+      const [section,key]=e.target.dataset.saleField.split(".");
+      if(!o[section]||typeof o[section]!=="object")o[section]={};
+      o[section][key]=e.target.value.trim();
+      save();
+      notify("Data penjualan diperbarui");
+    }
+  }
+  if(e.target.matches("[data-status]")){
+    const o=db.orders.find(x=>x.id===e.target.dataset.status);
+    if(o){o.status=e.target.value;save();notify("Status transaksi diperbarui");}
+  }
+});
 $("#adminView").addEventListener("click",e=>{if(e.target.id==="adminExit"){adminRole=null;adminRender();return}if(e.target.matches("[data-review-delete]")){const id=e.target.dataset.reviewDelete,index=Number(e.target.dataset.reviewIndex);if(Array.isArray(db.reviews[id])){db.reviews[id].splice(index,1);if(!db.reviews[id].length)delete db.reviews[id];save();adminRender();render();notify("Ulasan dihapus dari data lokal.")}}});
 ["detailDialog","cartDialog","compareDialog","ordersDialog","editorDialog","finderDialog","builderDialog","assistantDialog"].forEach(id=>$("#"+id).addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()}));
 $('#buyerDirectory').addEventListener('click',()=>{const file=document.createElement('a');file.href=buyerDirectoryPDF;file.download='daftar-1000-pembeli-demo.pdf';file.click();});
@@ -15248,6 +16317,31 @@ filters();render();
  };
  const flashPhotos=product=>typeof window.aurenProductPhotos==="function"
   ? window.aurenProductPhotos(product) : [catalogPhoto(product)].filter(Boolean);
+ function renderHomePromotion(){
+  const host=$("#homePromotion");if(!host)return;
+  const active=getActivePromotions();
+  const promo=active[0];
+  if(!promo){host.hidden=true;return;}
+  const product=get(promo.productId);if(!product){host.hidden=true;return;}
+  const images=flashPhotos(product);
+  const currentPrice=Number(effectivePriceUSD(product)*RATE);
+  const regularPrice=Number(product.priceUSD)*RATE;
+  const discount=Math.round(Number(promo.discountPercent));
+  $("#homePromotionTitle").textContent=promo.label || product.name;
+  $("#homePromotionDescription").textContent=product.desc || "Temukan detail perangkat pilihan AUREN.";
+  $("#homePromotionPrice").innerHTML=`<strong>${money(currentPrice)}</strong><del>${money(regularPrice)}</del><span>−${discount}%</span>`;
+  $("#homePromotionBadge").textContent=`PROMO −${discount}%`;
+  $("#homePromotionDisclaimer").textContent=promo.demo===true
+   ? "Harga dan diskon merupakan simulasi kampanye AUREN, bukan penawaran transaksi nyata."
+   : `Penawaran berlaku sampai ${new Date(promo.endsAt).toLocaleDateString("id-ID")}. Periksa detail produk sebelum membeli.`;
+  const image=$("#homePromotionImage");
+  image.alt=product.name;
+  image.src=images[0] || "";
+  $("#homePromotionCta").dataset.detail=product.id;
+  $("#homePromotionVisual").dataset.detail=product.id;
+  host.hidden=false;
+ }
+ renderHomePromotion();
  const flashMedia=new WeakMap();
  $("#flashSaleContent").addEventListener("error",event=>{
   const photo=event.target;
@@ -15442,7 +16536,7 @@ filters();render();
  }
  function accountSummary(){
    const shortcuts=[
-     ["orders","Pesanan",db.orders.length],["favorites","Favorit",db.favorites.length],["reviews","Ulasan lokal",localAccountReviews().length],["addresses","Alamat",db.addresses.length]
+     ["orders","Penjualan",db.orders.length],["favorites","Favorit",db.favorites.length],["reviews","Ulasan lokal",localAccountReviews().length],["addresses","Alamat",db.addresses.length]
    ];
    return accountTitle("Ringkasan")+profileStamp()+`<div class="account-summary-links">${shortcuts.map(([id,label,count])=>
      `<button type="button" data-account-go="${id}"><strong>${count}</strong><span>${label} <i aria-hidden="true"></i></span></button>`).join("")}</div>`;
@@ -15616,7 +16710,7 @@ filters();render();
    notify("Alamat demo tersimpan.");
  });
 
- window.aurenOpenFlashSale=()=>{activeExtra="flashSalePage";showPage("flashSalePage");renderFlashSale();};
+ window.aurenOpenFlashSale=()=>{renderHomePromotion();activeExtra="flashSalePage";showPage("flashSalePage");renderFlashSale();};
  window.aurenOpenAccount=(options={})=>{activeExtra="accountPage";showPage("accountPage");showAccountTab(options.tab||"summary",false);};
  document.addEventListener("click",e=>{
   const b=e.target.closest("button,a");if(!b)return;

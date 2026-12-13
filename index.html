@@ -2,12 +2,16 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="auren-edition" content="V1023 • GitHub Pages">
+<meta name="auren-edition" content="V1023 • Studio terpadu">
 <base href="https://auren-v40-studio.caringanz.chatgpt.site/">
 <script>
 (()=>{
  'use strict';
  const origin=new URL(document.baseURI).origin;
+ const local=location.protocol!=='file:'&&location.origin!==origin;
+ const studioOrigin=local?location.origin:origin;
+ const versions=new Set('43 55 80 mix 81 150 300 500 1000 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010 1011 1012 1013 1018 1019 1020 1021 1022 1023'.split(' '));
+ const reportPath=p=>typeof p==='string'&&/^(?:koleksi|hasil\d+|bentuk\d+|uji\d+|dimensi\d+|aset\d+)\.html(?:[?#][a-zA-Z0-9_=&.#-]+)?$/.test(p);
  const rooms=['gaming','japandi','loft','studio','dark','blank'];
  const skuOK=k=>typeof k==='string'&&/^auren-(?:0\d{2}|100)$/.test(k);
  const valid=k=>skuOK(k)&&!!get(k)&&get(k).active!==false;
@@ -21,6 +25,8 @@
   if(x.reduced)o.reduced=true;
   if(x.tint)o.tint=true;
   if(x.params) o.params=Object.fromEntries(Object.entries(x.params).filter(([k,v])=>/^(?:versi|cahaya|awal|orientasi|mikrofon|klip|kabel|kualitas)$/.test(k)&&/^[a-zA-Z0-9-]{1,25}$/.test(v)));
+  o.params=o.params||{};
+  if(!versions.has(o.params.versi))o.params.versi='1023';
   return o
  };
  function address(url,o){
@@ -93,7 +99,16 @@
     if(v.type==='paint'){
      clearTimeout(s.timer);s.dialog.dataset.live='';frame.focus({preventScroll:true});
     }else if(v.type==='error'){s.problem()}
-    else if(v.type==='library')library();
+    else if(v.type==='library')library(v.path);
+    else if(v.type==='route'&&typeof v.query==='string'&&v.query.length<640){
+     const opts=fromQuery(new URLSearchParams(v.query));if(valid(opts.sku))swapView(s,opts)
+    }
+    else if(v.type==='version-ready'){s.dialog.querySelector('.au-ver').disabled=false}
+    else if(v.type==='edition'&&versions.has(v.value)){
+     s.opts.params.versi=v.value;
+     s.dialog.querySelector('.au-ver').textContent=v.value==='mix'?'Mix':'V'+v.value;
+     if(history.state?.aurenStudio){const url=new URL(location.href);url.searchParams.set('versi',v.value);history.replaceState({...history.state,aurenStudio:s.opts},'',url)}
+    }
     else if(v.type==='exit')leave(s,v.dest,v.id,v.rows);
     else if(v.type==='persist'&&permitted(v.key)&&typeof v.value==='string'&&v.value.length<=4200000){
      try{
@@ -103,14 +118,18 @@
     }
   };
   const draft2D=Object.fromEntries(Object.entries(db.studioDraft||{}).filter(([,id])=>valid(id)));
-  frame.contentWindow.postMessage({type:'auren:connect',opts:s.opts,user:s.user,prices,cart,draft2D,values},origin,[channel.port2])
+  frame.contentWindow.postMessage({type:'auren:connect',opts:s.opts,user:s.user,prices,cart,draft2D,values},studioOrigin,[channel.port2])
+ }
+ function swapView(s,o){
+  if(active!==s||s.exiting)return;
+  release(s);open(s.trigger,o,false,s.base)
  }
  function open(trigger,opts={},replay=false,swap){
   if(active)return;
   const o=clean({...opts,tint:opts.tint||trigger?.classList?.contains('saved33')});
   const d=document.createElement('dialog');
   d.id='aurenRoom';d.setAttribute('aria-label',o.sku?'Model 3D produk':'Studio 3D');
-  d.innerHTML='<div class="au-load"><button type="button" class="au-back" autofocus>← Kembali ke AUREN</button><div><div class="au-brand">auren<span>.</span></div><div class="au-bar"></div><p role="status"></p><button type="button" class="au-again" hidden>Muat ulang</button></div></div>';
+  d.innerHTML="<nav class=\"au-top\" aria-label=\"Navigasi AUREN\">\n <button class=\"au-back\" type=\"button\" aria-label=\"Kembali ke AUREN\" autofocus><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M20 12H4m7-7-7 7 7 7\"/></svg><span>Kembali</span></button>\n <span class=\"au-sign\" aria-hidden=\"true\">auren<i>.</i></span>\n <span class=\"au-tab\" aria-current=\"page\">Studio 3D</span><button disabled type=\"button\" class=\"au-ver\" title=\"Pilih versi editor 3D\" aria-label=\"Pilih versi editor 3D\">V1023</button>\n <span class=\"au-gap\"></span>\n <label class=\"au-pick\"><select aria-label=\"Pilih ruang\"><option value=\"\" disabled selected>Pilih ruang</option><option value=\"gaming\">Gaming</option><option value=\"japandi\">Japandi</option><option value=\"loft\">Industrial</option><option value=\"studio\">Studio terang</option><option value=\"dark\">Eksekutif</option><option value=\"blank\">Ruang kosong</option></select><svg width=\"14\" height=\"14\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M4 7l6 6 6-6\"/></svg></label>\n <button class=\"au-archive-btn\" type=\"button\" aria-haspopup=\"dialog\">Arsip</button>\n</nav>\n"+'<div class="au-load"><div><div class="au-brand">auren<span>.</span></div><div class="au-bar"></div><p role="status"></p><button type="button" class="au-again" hidden>Muat ulang</button></div></div>';
   const s=active={base:swap||(replay&&history.state?.aurenStudioBase)||location.href,dialog:d,opts:o,user:aurenProfileId(),trigger:trigger||document.activeElement,off:new AbortController()};
   const signal=s.off.signal,caption=d.querySelector('p'),retry=d.querySelector('.au-again');
   s.problem=()=>{if(active!==s)return;delete d.dataset.live;d.dataset.error='';caption.textContent='Studio belum terhubung. Periksa koneksi internet dan coba lagi.';retry.hidden=false;retry.focus()};
@@ -120,18 +139,24 @@
    caption.textContent=o.sku?'Menyiapkan '+get(o.sku).name+'…':'Menyiapkan Studio 3D…';
    const frame=document.createElement('iframe');
    frame.title=d.getAttribute('aria-label');frame.allow='fullscreen';frame.referrerPolicy='origin';
-   const url=address(new URL('studio.html',document.baseURI),o);
+   const url=address(new URL('studio.html',local?location.href:document.baseURI),o);
    url.searchParams.set('semat','2');
    if(!o.sku&&!o.theme&&!url.searchParams.has('awal')){
     const key='auren.freebuild.v1.'+encodeURIComponent(s.user);
     try{if(o.ids?.length||fallback.has(key)||localStorage.getItem(key))url.searchParams.set('awal','off')}catch{}
    }frame.src=url.href;
-   s.frame=frame;d.prepend(frame);s.timer=setTimeout(s.problem,19500);
+   s.frame=frame;d.append(frame);s.timer=setTimeout(s.problem,26000);
   };
   window.addEventListener('message',e=>{
-   if(e.source!==s.frame?.contentWindow||e.origin!==origin||e.data?.type!=='auren:studio-ready')return;
+   if(e.source!==s.frame?.contentWindow||e.origin!==studioOrigin||e.data?.type!=='auren:studio-ready')return;
    connect(s,s.frame)
   },{signal});
+  const picker=d.querySelector('select');
+  if(o.theme)picker.value=o.theme;
+  d.querySelector('.au-ver').textContent=o.params.versi==='mix'?'Mix':'V'+o.params.versi;
+  d.querySelector('.au-ver').onclick=()=>s.port?.postMessage({type:'show-version'});
+  picker.onchange=()=>{if(rooms.includes(picker.value))swapView(s,{theme:picker.value,params:{versi:o.params.versi}})};
+  d.querySelector('.au-archive-btn').onclick=()=>library();
   retry.onclick=start;d.querySelector('.au-back').onclick=()=>leave(s);
   d.addEventListener('cancel',e=>{e.preventDefault();leave(s)});
   d.addEventListener('close',()=>{if(s===active&&!s.exiting)leave(s)});
@@ -151,14 +176,16 @@
   shelf.close();shelf.remove();shelf=null;
   document.documentElement.removeAttribute('data-library-open')
  }
- function library(){
+ function library(path){
   if(shelf)return;
   shelf=document.createElement('dialog');shelf.id='auLibrary';
   shelf.setAttribute('aria-label','Koleksi dan unduhan 3D');
   shelf.innerHTML='<div><button type="button" autofocus>← Kembali ke '+(active?'Studio 3D':'AUREN')+'</button></div><iframe title="Koleksi 3D" referrerpolicy="origin"></iframe>';
   shelf.querySelector('button').onclick=dismissShelf;
   shelf.addEventListener('cancel',e=>{e.preventDefault();dismissShelf()});
-  shelf.querySelector('iframe').src=new URL('koleksi.html?semat=2',document.baseURI).href;
+  const dest=new URL(reportPath(path)?path:'koleksi.html',document.baseURI);
+  dest.searchParams.set('semat','2');
+  shelf.querySelector('iframe').src=dest.href;
   document.documentElement.dataset.libraryOpen='';
   document.body.append(shelf);shelf.showModal()
  }
@@ -176,8 +203,13 @@
   open(target,opts,false,swap)
  });
  document.addEventListener('click',e=>{
-  if(!e.target.closest('a[href="koleksi.html"]')||e.ctrlKey||e.metaKey||e.shiftKey)return;
-  e.preventDefault();library()
+  const a=e.target.closest('a[href]');
+  if(!a||a.hasAttribute('download')||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const path=a.getAttribute('href'),remote=new URL(a.href);
+  if(reportPath(path)){e.preventDefault();library(path);return}
+  if([origin,location.origin].includes(remote.origin)&&/\/studio(?:\.html)?$/.test(remote.pathname)){
+   e.preventDefault();open(a,fromQuery(remote.searchParams))
+  }
  },true);
  window.aurenInline=open;
  addEventListener('popstate',e=>{
@@ -11393,10 +11425,10 @@ html[data-studio-entry] body:not(:has(#build30))::after{content:"Menyiapkan Stud
  function warm(e){
   if(once||!e.target.closest?.('[data-desk30]')||document.hidden||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
   once=true;
-  const root=new URL('studio.html',document.baseURI);
+  const root=new URL('studio.html',location.href);
   const pre=document.createElement('link');pre.rel='preconnect';pre.href=root.origin;document.head.append(pre);
   if(root.origin===location.origin){
-   const doc=document.createElement('link');doc.rel='prefetch';doc.as='document';doc.href=root.href+'?semat=2';document.head.append(doc)
+   const doc=document.createElement('link');doc.rel='prefetch';doc.as='document';doc.href=root.href+'?versi=1023&semat=2';document.head.append(doc)
   }
  }
  for(const type of ['pointerover','focusin','touchstart'])document.addEventListener(type,warm,{passive:true});
@@ -11438,6 +11470,46 @@ html[data-library-open],html[data-library-open] body{overflow:hidden!important;o
 #auLibrary div{padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid #e1dfd7}
 #auLibrary button{border:0;color:#fff;background:#24342d;min-height:40px;padding:0 20px;border-radius:22px;font-size:14px;font-weight:600}
 #auLibrary iframe{display:block;width:100%;height:100%;border:0}
+
+#aurenRoom[open]{--space:clamp(10px,1.1vw,20px);--au-height:calc(68px + env(safe-area-inset-top));display:grid!important;grid-template-rows:var(--au-height) minmax(0,1fr);background:#f0efe9;padding:0 var(--space) var(--space)!important;box-sizing:border-box;font-family:"DM Sans",Arial,sans-serif}
+#aurenRoom::backdrop{background:#eeeee8}
+#aurenRoom .au-top{display:flex;align-items:center;gap:14px;position:relative;padding:env(safe-area-inset-top) 5px 0;grid-row:1;color:#222b24}
+#aurenRoom .au-top :is(button,select){display:inline-flex;position:static;align-items:center;justify-content:center;gap:7px;min-height:40px;cursor:pointer;color:inherit;border-radius:99px;border:1px solid #d6d7ce;font:600 14px/1.2 "DM Sans",Arial,sans-serif;background:#ffffffb0;padding:8px 16px;box-shadow:none;transition:background .15s}
+#aurenRoom .au-top :is(button,select):hover{background:#fff}
+#aurenRoom .au-top :focus-visible{outline:2px solid #b2461f;outline-offset:2px}
+#aurenRoom .au-top .au-archive-btn{background:transparent;border-color:transparent}
+#aurenRoom .au-top .au-archive-btn:hover{background:#e2e4dd}
+#aurenRoom .au-sign{font:750 34px/.95 "Instrument Sans",Arial,sans-serif;letter-spacing:-.09em;margin:0 10px}
+#aurenRoom .au-sign i{color:#b3461f;font-style:normal}
+#aurenRoom .au-tab{padding-left:22px;border-left:1px solid #cacdc5;line-height:24px;font-size:16px;font-weight:650;letter-spacing:-.035em;white-space:nowrap}
+#aurenRoom .au-ver{border-radius:20px;font:600 11px/1.5 "DM Sans",Arial,sans-serif;padding:4px 9px;background:#dee7dd;color:#294431}
+#aurenRoom .au-gap{flex:1}
+#aurenRoom .au-pick{display:inline-flex;position:relative;align-items:center}
+#aurenRoom .au-pick svg{position:absolute;right:14px;pointer-events:none}
+#aurenRoom .au-pick select{appearance:none;padding-right:36px;max-width:165px}
+#aurenRoom iframe{grid-row:2;grid-column:1;box-sizing:border-box;width:100%;height:100%;border-radius:17px;box-shadow:0 0 0 1px #18201821,0 5px 14px #232b2310}
+#aurenRoom .au-load{top:var(--au-height);left:var(--space);bottom:var(--space);right:var(--space);border-radius:17px}
+@media(max-width:730px){
+ #aurenRoom[open]{--space:0px;--au-height:calc(54px + env(safe-area-inset-top))}
+ #aurenRoom .au-top{gap:8px;padding-inline:10px}
+ #aurenRoom .au-top .au-back{padding:6px;width:36px;border-color:transparent;background:transparent}
+ #aurenRoom .au-sign{font-size:26px;margin:0 2px 0 0}
+ #aurenRoom .au-tab{font-size:13px;padding-left:9px}
+ #aurenRoom .au-ver{font-size:10px;padding:3px 6px}
+ #aurenRoom .au-pick select{font-size:12px;max-width:112px;padding:6px 24px 6px 10px;min-height:36px}
+ #aurenRoom .au-pick svg{right:8px}
+ #aurenRoom .au-back span,#aurenRoom .au-top .au-archive-btn{display:none}
+ #aurenRoom iframe,#aurenRoom .au-load{border-radius:0}
+}
+@media(max-width:370px){#aurenRoom .au-sign{display:none}#aurenRoom .au-tab{padding:0;border-left:none}}
+@media(max-height:470px){#aurenRoom[open]{--space:0px;--au-height:42px}#aurenRoom .au-top :is(select,button){min-height:33px;padding-block:4px}}
+
+#aurenRoom .au-top .au-ver{gap:4px;min-height:32px;font:650 12px/1.4 "DM Sans",Arial,sans-serif;padding:4px 10px;border:0;color:#214334;background:#dce8dc}
+#aurenRoom .au-top .au-ver:enabled:after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 1px 0 3px}
+#aurenRoom .au-top .au-ver:enabled:hover{background:#cadfce}
+#aurenRoom .au-top .au-ver:disabled{opacity:1;cursor:default}
+@media(max-width:730px){#aurenRoom .au-top .au-ver{font-size:10px;padding:3px 7px}#aurenRoom .au-top{gap:6px}}
+@media(max-width:389px){#aurenRoom .au-sign{display:none}#aurenRoom .au-tab{padding:0;border:none}}
 </style>
 <link rel="preconnect" href="https://auren-v40-studio.caringanz.chatgpt.site">
 </head><body>

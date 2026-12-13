@@ -5,9 +5,193 @@
 <meta name="auren-edition" content="V1023 • GitHub Pages">
 <base href="https://auren-v40-studio.caringanz.chatgpt.site/">
 <script>
-if(new URLSearchParams(location.search).get("studio")==="3d"){
- location.replace("https://auren-v40-studio.caringanz.chatgpt.site/studio.html"+location.search+location.hash)
-}
+(()=>{
+ 'use strict';
+ const origin=new URL(document.baseURI).origin;
+ const rooms=['gaming','japandi','loft','studio','dark','blank'];
+ const skuOK=k=>typeof k==='string'&&/^auren-(?:0\d{2}|100)$/.test(k);
+ const valid=k=>skuOK(k)&&!!get(k)&&get(k).active!==false;
+ const clean=(x={})=>{
+  const o={};
+  if(valid(x.sku))o.sku=x.sku;
+  if(Array.isArray(x.ids))o.ids=x.ids.filter(valid).slice(0,100);
+  if(rooms.includes(x.theme))o.theme=x.theme;
+  if(+x.photo>0&&Number.isInteger(+x.photo))o.photo=Math.min(100,+x.photo);
+  if(x.exploded)o.exploded=true;
+  if(x.reduced)o.reduced=true;
+  if(x.tint)o.tint=true;
+  if(x.params) o.params=Object.fromEntries(Object.entries(x.params).filter(([k,v])=>/^(?:versi|cahaya|awal|orientasi|mikrofon|klip|kabel|kualitas)$/.test(k)&&/^[a-zA-Z0-9-]{1,25}$/.test(v)));
+  return o
+ };
+ function address(url,o){
+  const q=url.searchParams;
+  for(const [k,v] of Object.entries({produk:o.sku,ruang:o.theme,foto:o.photo,urai:o.exploded?1:0,ringan:o.reduced?1:0,...o.params}))if(v)q.set(k,v);
+  return url
+ }
+ const query=new URL(location.href);
+ const initial=query.searchParams.get('studio')==='3d'?fromQuery(query.searchParams):null;
+ function fromQuery(q){return {sku:q.get('produk'),theme:q.get('ruang'),photo:q.get('foto'),exploded:q.get('urai')==='1',reduced:q.get('ringan')==='1',params:Object.fromEntries(q)}}
+ if(initial){
+  for(const k of 'studio produk ruang foto urai ringan versi cahaya awal orientasi mikrofon klip kabel kualitas'.split(' '))query.searchParams.delete(k);
+  history.replaceState({...history.state,aurenStudio:null},'',query.href);
+ }
+ let active=null,after=null;
+ const shop=()=>document.getElementById('siteHeader');
+ const showNote=msg=>{if(typeof notify==='function')notify(msg)};
+ function release(s){
+  if(active!==s)return;
+  clearTimeout(s.timer);s.port?.close();s.off.abort();
+  active=null;s.dialog.close();s.dialog.remove();
+  document.documentElement.removeAttribute('data-studio-open');
+  const back=s.trigger?.getClientRects?.().length?s.trigger:shop()?.querySelector('.wordmark');
+  if(s.trigger?.isConnected)back?.focus({preventScroll:true});
+ }
+ function leave(s,dest='',id='',rows){
+  if(s!==active||s.exiting)return;
+  s.exiting=true;
+  const finish=()=>{
+   release(s);
+   if(dest==='product'&&valid(id))window.aurenOpenProduct(id);
+   else if(dest==='2d')window.aurenAccountStudio?.(s.trigger);
+   else if(dest==='cart'){
+    if(s.user!==aurenProfileId()){showNote('Profil berubah. Periksa kembali pilihan perangkat.');return}
+    const items=[];
+    if(!Array.isArray(rows)||rows.length>100)return;
+    for(const v of rows){
+     if(!valid(v?.id)||!Number.isSafeInteger(v.qty)||v.qty<1||v.qty>250||items.length+v.qty>250||s.totals[v.id]!==Math.round(effectivePriceUSD(get(v.id))*RATE)){
+      showNote('Pilihan atau harga berubah. Periksa katalog sebelum melanjutkan.');return
+     }
+     for(let j=0;j<v.qty;j++)items.push(v.id)
+    }
+    if(!items.length||aurenAddGroup(items,null,1,{buy:true}))openCart()
+   }
+   if(s.storageError)showNote('Penyimpanan perangkat tidak tersedia. Perubahan studio hanya berlaku selama sesi ini.')
+  };
+  if(history.state?.aurenStudio){
+   after=()=>{after=null;finish()};
+   history.back()
+  }else finish()
+ }
+ const fallback=new Map();
+ function connect(s,frame){
+  if(s.port)return;
+  const channel=new MessageChannel(),port=s.port=channel.port1;
+  const who=encodeURIComponent(s.user),prefix='auren.33.'+who+'.',draft='auren.freebuild.v1.'+who;
+  const permitted=k=>typeof k==='string'&&(k===draft||k==='auren43.adaptive'||(k.startsWith(prefix)&&/^[\w.-]{1,78}$/.test(k.slice(prefix.length))));
+  let values={};
+  try{
+   for(let j=0;j<localStorage.length;j++){
+    const key=localStorage.key(j);if(permitted(key))values[key]=localStorage.getItem(key)
+   }
+  }catch{s.storageError=true}
+  for(const [k,v] of fallback)if(permitted(k))values[k]=v;
+  const prices=db.products.filter(x=>skuOK(x.id)).map(p=>({id:p.id,active:p.active!==false,stock:aurenLimit(p),priceUSD:effectivePriceUSD(p)}));
+  s.totals=Object.fromEntries(prices.map(p=>[p.id,Math.round(p.priceUSD*RATE)]));
+  const cart=Object.fromEntries(Object.entries(db.cart).filter(([k])=>skuOK(k)));
+  port.onmessage=({data:v})=>{
+    if(active!==s||port!==s.port||!v)return;
+    if(v.type==='paint'){
+     clearTimeout(s.timer);s.dialog.dataset.live='';frame.focus({preventScroll:true});
+    }else if(v.type==='error'){s.problem()}
+    else if(v.type==='library')library();
+    else if(v.type==='exit')leave(s,v.dest,v.id,v.rows);
+    else if(v.type==='persist'&&permitted(v.key)&&typeof v.value==='string'&&v.value.length<=4200000){
+     try{
+      if(localStorage.getItem(v.key)!==(values[v.key]??null))throw Error('changed');
+      localStorage.setItem(v.key,v.value);values[v.key]=v.value;fallback.delete(v.key)
+     }catch{s.storageError=true;fallback.set(v.key,v.value)}
+    }
+  };
+  const draft2D=Object.fromEntries(Object.entries(db.studioDraft||{}).filter(([,id])=>valid(id)));
+  frame.contentWindow.postMessage({type:'auren:connect',opts:s.opts,user:s.user,prices,cart,draft2D,values},origin,[channel.port2])
+ }
+ function open(trigger,opts={},replay=false,swap){
+  if(active)return;
+  const o=clean({...opts,tint:opts.tint||trigger?.classList?.contains('saved33')});
+  const d=document.createElement('dialog');
+  d.id='aurenRoom';d.setAttribute('aria-label',o.sku?'Model 3D produk':'Studio 3D');
+  d.innerHTML='<div class="au-load"><button type="button" class="au-back" autofocus>← Kembali ke AUREN</button><div><div class="au-brand">auren<span>.</span></div><div class="au-bar"></div><p role="status"></p><button type="button" class="au-again" hidden>Muat ulang</button></div></div>';
+  const s=active={base:swap||(replay&&history.state?.aurenStudioBase)||location.href,dialog:d,opts:o,user:aurenProfileId(),trigger:trigger||document.activeElement,off:new AbortController()};
+  const signal=s.off.signal,caption=d.querySelector('p'),retry=d.querySelector('.au-again');
+  s.problem=()=>{if(active!==s)return;delete d.dataset.live;d.dataset.error='';caption.textContent='Studio belum terhubung. Periksa koneksi internet dan coba lagi.';retry.hidden=false;retry.focus()};
+  const start=()=>{
+   s.port?.close();s.port=null;s.frame?.remove();clearTimeout(s.timer);
+   delete d.dataset.error;delete d.dataset.live;retry.hidden=true;
+   caption.textContent=o.sku?'Menyiapkan '+get(o.sku).name+'…':'Menyiapkan Studio 3D…';
+   const frame=document.createElement('iframe');
+   frame.title=d.getAttribute('aria-label');frame.allow='fullscreen';frame.referrerPolicy='origin';
+   const url=address(new URL('studio.html',document.baseURI),o);
+   url.searchParams.set('semat','2');
+   if(!o.sku&&!o.theme&&!url.searchParams.has('awal')){
+    const key='auren.freebuild.v1.'+encodeURIComponent(s.user);
+    try{if(o.ids?.length||fallback.has(key)||localStorage.getItem(key))url.searchParams.set('awal','off')}catch{}
+   }frame.src=url.href;
+   s.frame=frame;d.prepend(frame);s.timer=setTimeout(s.problem,19500);
+  };
+  window.addEventListener('message',e=>{
+   if(e.source!==s.frame?.contentWindow||e.origin!==origin||e.data?.type!=='auren:studio-ready')return;
+   connect(s,s.frame)
+  },{signal});
+  retry.onclick=start;d.querySelector('.au-back').onclick=()=>leave(s);
+  d.addEventListener('cancel',e=>{e.preventDefault();leave(s)});
+  d.addEventListener('close',()=>{if(s===active&&!s.exiting)leave(s)});
+  if(!replay){
+   const page=address(new URL(s.base),o);page.searchParams.set('studio','3d');
+   try{
+    const {aurenDrawer,...previous}=history.state||{};
+    history[aurenDrawer||swap?'replaceState':'pushState']({...previous,aurenStudio:o,aurenStudioBase:s.base},'',page.href)
+   }catch{}
+  }
+  document.documentElement.dataset.studioOpen='';
+  document.body.append(d);d.showModal();start()
+ }
+ let shelf;
+ function dismissShelf(){
+  if(!shelf)return;
+  shelf.close();shelf.remove();shelf=null;
+  document.documentElement.removeAttribute('data-library-open')
+ }
+ function library(){
+  if(shelf)return;
+  shelf=document.createElement('dialog');shelf.id='auLibrary';
+  shelf.setAttribute('aria-label','Koleksi dan unduhan 3D');
+  shelf.innerHTML='<div><button type="button" autofocus>← Kembali ke '+(active?'Studio 3D':'AUREN')+'</button></div><iframe title="Koleksi 3D" referrerpolicy="origin"></iframe>';
+  shelf.querySelector('button').onclick=dismissShelf;
+  shelf.addEventListener('cancel',e=>{e.preventDefault();dismissShelf()});
+  shelf.querySelector('iframe').src=new URL('koleksi.html?semat=2',document.baseURI).href;
+  document.documentElement.dataset.libraryOpen='';
+  document.body.append(shelf);shelf.showModal()
+ }
+ addEventListener('message',e=>{
+  if(!shelf||e.origin!==origin||e.source!==shelf.querySelector('iframe').contentWindow||e.data?.type!=='auren:library')return;
+  const {dest,query}=e.data;
+  dismissShelf();
+  const drawer=document.querySelector('#toolsDialog[open]');
+  if(dest==='home'){drawer?.close();if(active)leave(active);return}
+  if(dest!=='studio'||typeof query!=='string'||query.length>600)return;
+  const target=active?.trigger||document.activeElement;
+  const opts=fromQuery(new URLSearchParams(query)),swap=active?.base;
+  drawer?.close();
+  if(active)release(active);
+  open(target,opts,false,swap)
+ });
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('a[href="koleksi.html"]')||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();library()
+ },true);
+ window.aurenInline=open;
+ addEventListener('popstate',e=>{
+  if(shelf)dismissShelf();
+  if(after){after();return}
+  if(active)release(active);
+  if(e.state?.aurenStudio)open(null,e.state.aurenStudio,true)
+ },{capture:true});
+ addEventListener('DOMContentLoaded',()=>{
+  if(initial)requestAnimationFrame(()=>open(null,initial));
+  const body=document.querySelector('#toolsDialog');
+  if(body)body.addEventListener('close',()=>{for(const a of body.querySelectorAll('details.au-archive'))a.open=false})
+ },{once:true});
+})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Katalog AUREN untuk mencari, membandingkan, dan menyusun pilihan perangkat meja kerja.">
@@ -10802,1084 +10986,7 @@ html[data-studio-entry] body:not(:has(#build30))::after{content:"Menyiapkan Stud
 #build30 .boot81[hidden]{display:none}
 #build30 .boot81:before{content:"";box-sizing:border-box;width:15px;height:15px;border:2px solid #a99a8244;border-top-color:#844e35;border-radius:50%;animation:boot81 1s linear infinite}
 @keyframes boot81{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#build30 .boot81:before{animation:none}}
-</style><script>
-(()=>{
-
-// Split edges which describe a curved patch. Mesh positions are in local millimetres.
-// Midpoint of a cubic Hermite edge; tangents are projected onto the two tangent planes.
-function refine(attrs,idx,apply){
- const p=attrs.position.array,n=attrs.normal.array;
- const N=p.length/3,mid=new Map(),add=[];
- if(N<12||!idx.length)return 0;
- const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
- for(let i=0;i<p.length;i++){let k=i%3;lo[k]=Math.min(lo[k],p[i]);hi[k]=Math.max(hi[k],p[i])}
- function edge(a,b){
-   if(a>b){const swap=a;a=b;b=swap}
-   const key=a*N+b;
-   if(mid.has(key))return mid.get(key);
-   const i=a*3,j=b*3;
-   const c=n[i]*n[j]+n[i+1]*n[j+1]+n[i+2]*n[j+2];
-   if(c<.515||c>.99977)return -1;
-   const x=p[j]-p[i],y=p[j+1]-p[i+1],z=p[j+2]-p[i+2];
-   const L=x*x+y*y+z*z;
-   if(L<.018||L>8100)return -1;
-   const u=x*n[i]+y*n[i+1]+z*n[i+2],v=x*n[j]+y*n[j+1]+z*n[j+2];
-   // Do not bevel seams, faces meeting at a crease or nearly flat edges.
-   if(u*v>=0||Math.abs(u+v)>Math.abs(u-v)*.43||Math.abs(u-v)<.018)return -1;
-   const id=N+add.length;mid.set(key,id);add.push([a,b,u,v]);return id;
- }
- const faces=[];
- function two(a,b,c,ab,bc){
-   faces.push(a,ab,c,ab,bc,c,ab,b,bc);
- }
- for(let k=0;k<idx.length;k+=3){
-   const a=idx[k],b=idx[k+1],c=idx[k+2],x=edge(a,b),y=edge(b,c),z=edge(c,a);
-   switch((x>=0?1:0)+(y>=0?2:0)+(z>=0?4:0)){
-    case 0:faces.push(a,b,c);break;
-    case 1:faces.push(a,x,c,x,b,c);break;
-    case 2:faces.push(b,y,a,y,c,a);break;
-    case 4:faces.push(c,z,b,z,a,b);break;
-    case 3:two(a,b,c,x,y);break;
-    case 6:two(b,c,a,y,z);break;
-    case 5:two(c,a,b,z,x);break;
-    case 7:faces.push(a,x,z,b,y,x,c,z,y,x,y,z);break;
-   }
- }
- if(!add.length)return 0;
- for(const [name,attr] of Object.entries(attrs)){
-   const s=attr.itemSize,old=attr.array,dst=new Float32Array((N+add.length)*s);
-   dst.set(old);
-   for(let k=0;k<add.length;k++){
-    const [a,b,u,v]=add[k],off=(k+N)*s;
-    for(let t=0;t<s;t++){
-     const i=a*s+t,j=b*s+t;
-     let value=(old[i]+old[j])*.5;
-     if(name==="position")value=Math.max(lo[t],Math.min(hi[t],value+(v*n[j]-u*n[i])*.118));
-     dst[off+t]=value;
-    }
-    if(name==="normal"){
-     const len=Math.hypot(dst[off],dst[off+1],dst[off+2])||1;
-     for(let t=0;t<3;t++)dst[off+t]/=len;
-    }
-   }
-   apply(name,dst,s)
- }
- apply("index",faces,1);
- return add.length
-}
-
-// Repack a standard AUREN catalog GLB with the same edge refinement used by the viewer.
-// Only packed, single-buffer GLBs produced by this catalog are supported.
-function buildGLB(buf){
- const input=new DataView(buf),length=input.getUint32(12,true),start=28+length;
- const g=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,length)));
- if(!g.asset.generator.startsWith("AUREN 42")||g.buffers.length!==1)throw Error("Berkas sumber tidak sesuai");
- const memory=g.bufferViews.map(v=>new Uint8Array(buf,start+(v.byteOffset||0),v.byteLength));
- function load(id){
-  const a=g.accessors[id],v=g.bufferViews[a.bufferView];
-  const s={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],T={5121:Uint8Array,5123:Uint16Array,5126:Float32Array}[a.componentType];
-  if((v.byteStride&&v.byteStride!==T.BYTES_PER_ELEMENT*s)||a.sparse)throw Error("Format data geometri tidak sesuai");
-  return {itemSize:s,array:new T(buf,start+(v.byteOffset||0)+(a.byteOffset||0),a.count*s)}
- }
- function save(id,data,s){
-   const a=g.accessors[id];
-   memory[a.bufferView]=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
-   a.count=data.length/s;
-   if(data instanceof Uint32Array)a.componentType=5125;
-   if(s===1){a.min=[0];a.max=[data.reduce((x,y)=>Math.max(x,y),0)]}
-   if(s===3||s===2){
-     const lo=Array(s).fill(Infinity),hi=Array(s).fill(-Infinity);
-     for(let k=0;k<data.length;k++){const j=k%s;lo[j]=Math.min(lo[j],data[k]);hi[j]=Math.max(hi[j],data[k])}
-     a.min=lo;a.max=hi;
-   }
- }
- let added=0,triangles=0;
- for(const mesh of g.meshes)for(const prim of mesh.primitives){
-   const a=prim.attributes,ids={position:a.POSITION,normal:a.NORMAL,color:a.COLOR_0};
-   if(a.TEXCOORD_0!==undefined)ids.uv=a.TEXCOORD_0;
-   const attrs=Object.fromEntries(Object.entries(ids).map(([k,v])=>[k,load(v)]));
-   const idx=load(prim.indices).array;
-   const extra=refine(attrs,idx,(k,values,size)=>{
-     if(k==="index"){
-       const T=values.some(x=>x>=65535)?Uint32Array:Uint16Array;
-       save(prim.indices,new T(values),1);
-     }else{
-       if(k==="color")values=Uint8Array.from(values,Math.round);
-       save(ids[k],values,size);
-     }
-   });
-   added+=extra;triangles+=g.accessors[prim.indices].count/3;
- }
- const round4=v=>4*Math.ceil(v/4);
- let bytes=0;
- g.bufferViews.forEach((v,k)=>{v.byteOffset=bytes;v.byteLength=memory[k].byteLength;bytes+=round4(v.byteLength)});
- g.buffers[0].byteLength=bytes;
- g.asset.generator="AUREN 43 • Curved surfaces / Embree 4";
- const json=new TextEncoder().encode(JSON.stringify(g)),len=round4(json.length);
- const output=new ArrayBuffer(28+len+bytes),view=new DataView(output),all=new Uint8Array(output);
- for(const [offset,n] of [[0,0x46546c67],[4,2],[8,output.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])view.setUint32(offset,n,true);
- all.fill(32,20,20+len);all.set(json,20);
- g.bufferViews.forEach((v,k)=>all.set(memory[k],28+len+v.byteOffset));
- return {output,added,triangles}
-}
-const api={refine,buildGLB};
-if(typeof module!=="undefined"&&module.exports)module.exports=api;
-else window.Auren43=api;
-})();
-
-</script><script>
-(()=>{
- const offline=false;
-// fzstd 0.1.1
-/*MIT License
-
-Copyright (c) 2020 Arjun Barrett
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.*/
-const fz=(()=>{const self={},module=undefined,exports=undefined,define=undefined;!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(['fzstd',f]):(typeof self!='undefined'?self:this).fzstd=f()}(function(){var _e={};"use strict";var r=ArrayBuffer,t=Uint8Array,e=Uint16Array,n=Int16Array,a=Uint32Array,s=Int32Array,i=function(r,e,n){if(t.prototype.slice)return t.prototype.slice.call(r,e,n);(null==e||e<0)&&(e=0),(null==n||n>r.length)&&(n=r.length);var a=new t(n-e);return a.set(r.subarray(e,n)),a},o=function(r,e,n,a){if(t.prototype.fill)return t.prototype.fill.call(r,e,n,a);for((null==n||n<0)&&(n=0),(null==a||a>r.length)&&(a=r.length);n<a;++n)r[n]=e;return r},u=function(r,e,n,a){if(t.prototype.copyWithin)return t.prototype.copyWithin.call(r,e,n,a);for((null==n||n<0)&&(n=0),(null==a||a>r.length)&&(a=r.length);n<a;)r[e++]=r[n++]};_e.ZstdErrorCode={InvalidData:0,WindowSizeTooLarge:1,InvalidBlockType:2,FSEAccuracyTooHigh:3,DistanceTooFarBack:4,UnexpectedEOF:5};var h=["invalid zstd data","window size too large (>2046MB)","invalid block type","FSE accuracy too high","match distance too far back","unexpected EOF"],f=function(r,t,e){var n=Error(t||h[r]);if(n.code=r,Error.captureStackTrace&&Error.captureStackTrace(n,f),!e)throw n;return n},l=function(r,t,e){for(var n=0,a=0;n<e;++n)a|=r[t++]<<(n<<3);return a},v=function(r,t){return(r[t]|r[t+1]<<8|r[t+2]<<16|r[t+3]<<24)>>>0},c=function(r,e){var n=r[0]|r[1]<<8|r[2]<<16;if(3126568==n&&253==r[3]){var a=r[4],i=a>>5&1,o=a>>2&1,u=3&a,h=a>>6;8&a&&f(0);var c=6-i,b=3==u?4:u,y=l(r,c,b),p=h?1<<h:i,w=l(r,c+=b,p)+(1==h&&256),g=w;if(!i){var d=1<<10+(r[5]>>3);g=d+(d>>3)*(7&r[5])}g>2145386496&&f(1);var m=new t((1==e?w||g:e?0:g)+12);return m[0]=1,m[4]=4,m[8]=8,{b:c+p,y:0,l:0,d:y,w:e&&1!=e?e:m.subarray(12),e:g,o:new s(m.buffer,0,3),u:w,c:o,m:Math.min(131072,g)}}if(25481893==(n>>4|r[3]<<20))return v(r,4)+8;f(0)},b=function(r){for(var t=0;1<<t<=r;++t);return t-1},y=function(a,s,i){var o=4+(s<<3),u=5+(15&a[s]);u>i&&f(3);for(var h=1<<u,l=h,v=-1,c=-1,y=-1,p=h,w=new r(512+(h<<2)),g=new n(w,0,256),d=new e(w,0,256),m=new e(w,512,h),z=512+(h<<1),E=new t(w,z,h),k=new t(w,z+h);v<255&&l>0;){var A=b(l+1),T=o>>3,x=(1<<A+1)-1,F=(a[T]|a[T+1]<<8|a[T+2]<<16)>>(7&o)&x,S=(1<<A)-1,B=x-l-1,I=F&S;if(I<B?(o+=A,F=I):(o+=A+1,F>S&&(F-=B)),g[++v]=--F,-1==F?(l+=F,E[--p]=v):l-=F,!F)do{var U=o>>3;c=(a[U]|a[U+1]<<8)>>(7&o)&3,o+=2,v+=c}while(3==c)}(v>255||l)&&f(0);for(var D=0,M=(h>>1)+(h>>3)+3,W=h-1,O=0;O<=v;++O){var j=g[O];if(j<1)d[O]=-j;else for(y=0;y<j;++y){E[D]=O;do{D=D+M&W}while(D>=p)}}for(D&&f(0),y=0;y<h;++y){var C=d[E[y]]++,H=k[y]=u-b(C);m[y]=(C<<H)-h}return[o+7>>3,{b:u,s:E,n:k,t:m}]},p=function(r,n){var a=0,s=-1,i=new t(292),u=r[n],h=i.subarray(0,256),l=i.subarray(256,268),v=new e(i.buffer,268);if(u<128){var c=y(r,n+1,6),p=c[1],w=c[0]<<3,g=r[n+=u];g||f(0);for(var d=0,m=0,z=p.b,E=z,k=(++n<<3)-8+b(g);!((k-=z)<w);){var A=k>>3;if(h[++s]=p.s[d+=(r[A]|r[A+1]<<8)>>(7&k)&(1<<z)-1],(k-=E)<w)break;h[++s]=p.s[m+=(r[A=k>>3]|r[A+1]<<8)>>(7&k)&(1<<E)-1],z=p.n[d],d=p.t[d],E=p.n[m],m=p.t[m]}++s>255&&f(0)}else{for(s=u-127;a<s;a+=2){var T=r[++n];h[a]=T>>4,h[a+1]=15&T}++n}var x=0;for(a=0;a<s;++a)(I=h[a])>11&&f(0),x+=I&&1<<I-1;var F=b(x)+1,S=1<<F,B=S-x;for(B&B-1&&f(0),h[s++]=b(B)+1,a=0;a<s;++a){var I;++l[h[a]=(I=h[a])&&F+1-I]}var U=new t(S<<1),D=U.subarray(0,S),M=U.subarray(S);for(v[F]=0,a=F;a>0;--a){var W=v[a];o(M,a,W,v[a-1]=W+l[a]*(1<<F-a))}for(v[0]!=S&&f(0),a=0;a<s;++a){var O=h[a];if(O){var j=v[O];o(D,a,j,v[O]=j+(1<<F-O))}}return[n,{n:M,b:F,s:D}]},w=y(new t([81,16,99,140,49,198,24,99,12,33,196,24,99,102,102,134,70,146,4]),0,6)[1],g=y(new t([33,20,196,24,99,140,33,132,16,66,8,33,132,16,66,8,33,68,68,68,68,68,68,68,68,36,9]),0,6)[1],d=y(new t([32,132,16,66,102,70,68,68,68,68,36,73,2]),0,5)[1],m=function(r,t){for(var e=r.length,n=new s(e),a=0;a<e;++a)n[a]=t,t+=1<<r[a];return n},z=new t(new s([0,0,0,0,16843009,50528770,134678020,202050057,269422093]).buffer,0,36),E=m(z,0),k=new t(new s([0,0,0,0,0,0,0,0,16843009,50528770,117769220,185207048,252579084,16]).buffer,0,53),A=m(k,3),T=function(r,t,e){var n=r.length,a=t.length,s=r[n-1],i=(1<<e.b)-1,o=-e.b;s||f(0);for(var u=0,h=e.b,l=(n<<3)-8+b(s)-h,v=-1;l>o&&v<a;){var c=l>>3;t[++v]=e.s[u=(u<<h|(r[c]|r[c+1]<<8|r[c+2]<<16)>>(7&l))&i],l-=h=e.n[u]}l==o&&v+1==a||f(0)},x=function(r,t,e){var n=6,a=t.length+3>>2,s=a<<1,i=a+s;T(r.subarray(n,n+=r[0]|r[1]<<8),t.subarray(0,a),e),T(r.subarray(n,n+=r[2]|r[3]<<8),t.subarray(a,s),e),T(r.subarray(n,n+=r[4]|r[5]<<8),t.subarray(s,i),e),T(r.subarray(n),t.subarray(i),e)},F=function(r,n,a){var s,u=n.b,h=r[u],l=h>>1&3;n.l=1&h;var v=h>>3|r[u+1]<<5|r[u+2]<<13,c=(u+=3)+v;if(1==l){if(u>=r.length)return;return n.b=u+1,a?(o(a,r[u],n.y,n.y+=v),a):o(new t(v),r[u])}if(!(c>r.length)){if(0==l)return n.b=c,a?(a.set(r.subarray(u,c),n.y),n.y+=v,a):i(r,u,c);if(2==l){var m=r[u],F=3&m,S=m>>2&3,B=m>>4,I=0,U=0;F<2?1&S?B|=r[++u]<<4|(2&S&&r[++u]<<12):B=m>>3:(U=S,S<2?(B|=(63&r[++u])<<4,I=r[u]>>6|r[++u]<<2):2==S?(B|=r[++u]<<4|(3&r[++u])<<12,I=r[u]>>2|r[++u]<<6):(B|=r[++u]<<4|(63&r[++u])<<12,I=r[u]>>6|r[++u]<<2|r[++u]<<10)),++u;var D=a?a.subarray(n.y,n.y+n.m):new t(n.m),M=D.length-B;if(0==F)D.set(r.subarray(u,u+=B),M);else if(1==F)o(D,r[u++],M);else{var W=n.h;if(2==F){var O=p(r,u);I+=u-(u=O[0]),n.h=W=O[1]}else W||f(0);(U?x:T)(r.subarray(u,u+=I),D.subarray(M),W)}var j=r[u++];if(j){255==j?j=32512+(r[u++]|r[u++]<<8):j>127&&(j=j-128<<8|r[u++]);var C=r[u++];3&C&&f(0);for(var H=[g,d,w],L=2;L>-1;--L){var Z=C>>2+(L<<1)&3;if(1==Z){var q=new t([0,0,r[u++]]);H[L]={s:q.subarray(2,3),n:q.subarray(0,1),t:new e(q.buffer,0,1),b:0}}else 2==Z?(u=(s=y(r,u,9-(1&L)))[0],H[L]=s[1]):3==Z&&(n.t||f(0),H[L]=n.t[L])}var G=n.t=H,J=G[0],K=G[1],N=G[2],P=r[c-1];P||f(0);var Q=(c<<3)-8+b(P)-N.b,R=Q>>3,V=0,X=(r[R]|r[R+1]<<8)>>(7&Q)&(1<<N.b)-1,Y=(r[R=(Q-=K.b)>>3]|r[R+1]<<8)>>(7&Q)&(1<<K.b)-1,$=(r[R=(Q-=J.b)>>3]|r[R+1]<<8)>>(7&Q)&(1<<J.b)-1;for(++j;--j;){var _=N.s[X],rr=N.n[X],tr=J.s[$],er=J.n[$],nr=K.s[Y],ar=K.n[Y],sr=1<<nr,ir=sr+((r[R=(Q-=nr)>>3]|r[R+1]<<8|r[R+2]<<16|r[R+3]<<24)>>>(7&Q)&sr-1);R=(Q-=k[tr])>>3;var or=A[tr]+((r[R]|r[R+1]<<8|r[R+2]<<16)>>(7&Q)&(1<<k[tr])-1);R=(Q-=z[_])>>3;var ur=E[_]+((r[R]|r[R+1]<<8|r[R+2]<<16)>>(7&Q)&(1<<z[_])-1);if(R=(Q-=rr)>>3,X=N.t[X]+((r[R]|r[R+1]<<8)>>(7&Q)&(1<<rr)-1),R=(Q-=er)>>3,$=J.t[$]+((r[R]|r[R+1]<<8)>>(7&Q)&(1<<er)-1),R=(Q-=ar)>>3,Y=K.t[Y]+((r[R]|r[R+1]<<8)>>(7&Q)&(1<<ar)-1),ir>3)n.o[2]=n.o[1],n.o[1]=n.o[0],n.o[0]=ir-=3;else{var hr=ir-(0!=ur);hr?(ir=3==hr?n.o[0]-1:n.o[hr],hr>1&&(n.o[2]=n.o[1]),n.o[1]=n.o[0],n.o[0]=ir):ir=n.o[0]}for(L=0;L<ur;++L)D[V+L]=D[M+L];M+=ur;var fr=(V+=ur)-ir;if(fr<0){var lr=-fr,vr=n.e+fr;for(lr>or&&(lr=or),L=0;L<lr;++L)D[V+L]=n.w[vr+L];V+=lr,or-=lr,fr=0}for(L=0;L<or;++L)D[V+L]=D[fr+L];V+=or}if(V!=M)for(;M<D.length;)D[V++]=D[M++];else V=D.length;a?n.y+=V:D=i(D,0,V)}else if(a){if(n.y+=B,M)for(L=0;L<B;++L)D[L]=D[M+L]}else M&&(D=i(D,M));return n.b=c,D}f(2)}},S=function(r,e){if(1==r.length)return r[0];for(var n=new t(e),a=0,s=0;a<r.length;++a){var i=r[a];n.set(i,s),s+=i.length}return n};function B(r,t){for(var e=[],n=+!t,a=0,s=0;r.length;){var i=c(r,n||t);if("object"==typeof i){for(n?(t=null,i.w.length==i.u&&(e.push(t=i.w),s+=i.u)):(e.push(t),i.e=0);!i.l;){var o=F(r,i,t);o||f(5),t?i.e=i.y:(e.push(o),s+=o.length,u(i.w,0,o.length),i.w.set(o,i.w.length-o.length))}a=i.b+4*i.c}else a=i;r=r.subarray(a)}return S(e,s)}_e.decompress=B;var I=function(){function r(r){this.ondata=r,this.c=[],this.l=0,this.z=0}return r.prototype.push=function(r,e){if("number"==typeof this.s){var n=Math.min(r.length,this.s);r=r.subarray(n),this.s-=n}var a=r.length+this.l;if(!this.s){if(e){if(!a)return void this.ondata(new t(0),!0);a<5&&f(5)}else if(a<18)return this.c.push(r),void(this.l=a);if(this.l&&(this.c.push(r),r=S(this.c,a),this.c=[],this.l=0),"number"==typeof(this.s=c(r)))return this.push(r,e)}if("number"!=typeof this.s){if(a<(this.z||3))return e&&f(5),this.c.push(r),void(this.l=a);if(this.l&&(this.c.push(r),r=S(this.c,a),this.c=[],this.l=0),!this.z&&a<(this.z=2&r[this.s.b]?4:3+(r[this.s.b]>>3|r[this.s.b+1]<<5|r[this.s.b+2]<<13)))return e&&f(5),this.c.push(r),void(this.l=a);for(this.z=0;;){var s=F(r,this.s);if(!s){e&&f(5);var i=r.subarray(this.s.b);return this.s.b=0,this.c.push(i),void(this.l+=i.length)}if(this.ondata(s,!1),u(this.s.w,0,s.length),this.s.w.set(s,this.s.w.length-s.length),this.s.l){var o=r.subarray(this.s.b);return this.s=4*this.s.c,void this.push(o,e)}}}else e&&f(5)},r}();_e.Decompress=I;return _e})
-return self.fzstd})();
- // AU09 restores exactly the source GLB bytes, including floats, seams and tangents.
- function unpack1009(input){
-   const header=new DataView(input);
-   if(header.getUint32(0,true)!==0x39305541)return input;
-   const size=header.getUint32(4,true),ops=header.getUint32(8,true),offset=12+12*ops;
-   if(size+offset!==input.byteLength||ops>65536)throw Error("Ukuran data model tidak cocok");
-   const raw=new Uint8Array(input,offset),out=raw.slice();
-   let end=0;
-   for(let i=0;i<ops;i++){
-     const p=i*12+12,s=header.getUint32(p,true),n=header.getUint32(p+4,true),w=header.getUint32(p+8,true);
-     if(s<end||s+n>size||![2,8,12,16].includes(w)||n%w)throw Error("Urutan data model tidak valid");
-     const rows=n/w;
-     if(w===2){
-       let x=0;
-       for(let j=0;j<rows;j++){x=(x+raw[s+j]+256*raw[s+rows+j])&65535;out[s+2*j]=x;out[s+2*j+1]=x>>>8}
-     }else{
-       for(let j=0;j<w;j++)for(let k=0,a=s+j*rows,b=s+j;k<rows;k++,b+=w)out[b]=raw[a+k];
-     }
-     end=s+n;
-   }
-   return out.buffer
- }
- // GLB V1022. All model revisions share three immutable PNG byte ranges.
- let sharedPNG;
- function surfaces22(){
-   if(!sharedPNG)sharedPNG=fetch('models/surface.bin?v=10220').then(async response=>{
-     if(!response.ok)throw Error('HTTP '+response.status);
-     const bytes=new Uint8Array(await response.arrayBuffer());
-     if(bytes.length!==69672)throw Error('Ukuran tekstur tidak sesuai');
-     if(globalThis.crypto?.subtle){
-       const sha=await crypto.subtle.digest('SHA-256',bytes);
-       if(Array.from(new Uint8Array(sha),x=>x.toString(16).padStart(2,'0')).join('')!=='2cbfc102debc25697e058d1110aad163e8647f985f7e920d26e3a041a2f8738f')throw Error('Tekstur tidak cocok');
-     }
-     return bytes
-   }).catch(error=>{sharedPNG=null;throw error});
-   return sharedPNG
- }
- async function restore22(bytes){
-   const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
-   if(bytes.length<8||v.getUint32(0,true)!==0x32325541)return unpack1009(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
-   const count=v.getUint32(4,true),start=8+12*count;
-   if(count<1||count>64||start+12>bytes.length||v.getUint32(start,true)!==0x39305541)throw Error('Struktur data model rusak');
-   const table=await surfaces22(),stream=bytes.slice(start);
-   let min=12+12*v.getUint32(start+8,true);
-   for(let j=0;j<count;j++){
-     const p=j*12+8,dest=v.getUint32(p,true),src=v.getUint32(p+4,true),len=v.getUint32(p+8,true);
-     if(dest<min||dest+len>stream.length||src+len>table.length)throw Error('Rentang gambar di luar berkas');
-     stream.set(table.subarray(src,src+len),dest);min=dest+len
-   }
-   return unpack1009(stream.buffer)
- }
- async function decode1009(response){
-   const dat=await response.arrayBuffer();
-   if(dat.byteLength<4)throw Error('Arsip kosong');
-   if(new DataView(dat).getUint32(0,true)===0xfd2fb528){
-     const bytes=fz.decompress(new Uint8Array(dat));
-     return restore22(bytes)
-   }
-   return unpack1009(await new Response(new Blob([dat]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())
- }
- const buffers81=new Map();let used81=0;
- async function read(sku,signal){
-   if(signal?.aborted)throw signal.reason;
-   // Avoid repeated transfer and decompression after editing a material or changing editions.
-   if(buffers81.has(sku)){
-     const hit=buffers81.get(sku);buffers81.delete(sku);buffers81.set(sku,hit);
-     return hit.slice(0)
-   }
-   if(!/^auren-\d{3}$/.test(sku))throw Error('SKU');
-   if(!offline)surfaces22().catch(()=>{});
-   const response=await fetch('models/'+sku+(offline?'.glb':'.bin?v=10220'),{signal});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   const bytes=(offline?await response.arrayBuffer():await decode1009(response));
-   const head=new DataView(bytes);
-   if(head.getUint32(0,true)!==0x46546c67||head.getUint32(4,true)!==2||head.getUint32(8,true)!==bytes.byteLength)throw Error("GLB");
-   if(bytes.byteLength<=8*1024*1024&&!signal?.aborted){
-      while(buffers81.size&&(buffers81.size>=6||used81+bytes.byteLength>16*1024*1024)){
-        const oldest=buffers81.keys().next().value;
-        used81-=buffers81.get(oldest).byteLength;buffers81.delete(oldest)
-      }
-      if(!buffers81.has(sku)){buffers81.set(sku,bytes.slice(0));used81+=bytes.byteLength}
-   }
-   return bytes
- }
- window.AurenMesh={read,decode1009};
- document.addEventListener("click",async event=>{
-   const b=event.target.closest("[data-glb40]"); if(!b||b.disabled)return;
-   const sku=b.dataset.glb40,initial=b.textContent;
-   b.disabled=true;b.textContent="Memuat…";
-   try{
-     await window.engine81?.();const src=await read(sku),latest=b.hasAttribute("data-glb55"),hd=b.hasAttribute("data-hd43");
-     const pro1018=b.hasAttribute("data-glb1018"),pro1013=b.hasAttribute("data-glb1013"),pro1012=b.hasAttribute("data-glb1012"),pro1011=b.hasAttribute("data-glb1011"),pro1010=b.hasAttribute("data-glb1010"),pro1009=b.hasAttribute("data-glb1009"),pro1008=b.hasAttribute("data-glb1008"),pro1007=b.hasAttribute("data-glb1007"),pro1006=b.hasAttribute("data-glb1006"),pro1005=b.hasAttribute("data-glb1005"),pro1004=b.hasAttribute("data-glb1004"),pro1003=b.hasAttribute("data-glb1003"),pro1002=b.hasAttribute("data-glb1002"),pro1001=b.hasAttribute("data-glb1001"),pro1000=b.hasAttribute("data-glb1000"),pro500=b.hasAttribute("data-glb500"),pro300=b.hasAttribute("data-glb300"),top150=b.hasAttribute("data-glb150"),pro=b.hasAttribute("data-glb81"),next=b.hasAttribute("data-glb80"),buf=pro1018?(await Auren1018.model(src,sku)).output:pro1013?(await Auren1013.model(src,sku)).output:pro1012?(await Auren1012.model(src,sku)).output:pro1011?(await Auren1011.model(src,sku)).output:pro1010?(await Auren1010.model(src,sku)).output:pro1009?(await Auren1009.model(src,sku)).output:pro1008?(await Auren1008.model(src,sku)).output:pro1007?(await Auren1007.model(src,sku)).output:pro1006?(await Auren1006.model(src,sku)).output:pro1005?(await Auren1005.model(src,sku)).output:pro1004?(await Auren1004.model(src,sku)).output:pro1003?(await Auren1003.model(src,sku)).output:pro1002?(await Auren1002.model(src,sku)).output:pro1001?(await Auren1001.model(src,sku)).output:pro1000?(await Auren1000.model(src,sku)).output:pro500?(await Auren500.model(src,sku)).output:pro300?(await Auren300.model(src,sku)).output:top150?(await Auren150.model(src,sku)).output:pro?(await Auren81.model(src,sku)).output:next?(await Auren80.model(src,sku)).output:latest?(await Auren55.model(src,sku)).output:hd?Auren43.buildGLB(src).output:src,a=document.createElement("a");
-     a.href=URL.createObjectURL(new Blob([buf],{type:"model/gltf-binary"}));
-     a.download=sku+(pro1018?"-V1018.glb":pro1013?"-V1013.glb":pro1012?"-V1012.glb":pro1011?"-V1011.glb":pro1010?"-V1010.glb":pro1009?"-V1009.glb":pro1008?"-V1008.glb":pro1007?"-V1007.glb":pro1006?"-V1006.glb":pro1005?"-V1005.glb":pro1004?"-V1004.glb":pro1003?"-V1003.glb":pro1002?"-V1002.glb":pro1001?"-V1001.glb":pro1000?"-V1000.glb":pro500?"-V500.glb":pro300?"-V300.glb":top150?"-V150.glb":pro?"-V81.glb":next?"-V80.glb":latest?"-V55.glb":hd?'-V43.glb':'.glb');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);b.textContent=initial
-   }catch{b.textContent="Gagal · coba lagi";b.title="Gunakan server lokal dan peramban terbaru."}
-   finally{b.disabled=false}
- })
-})();
-
-</script><script>
-// GLB V81. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape81.js');require('./material80.js');require('./finish81.js')}
- function upgrade(built,sku,viewer=false){
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    globalThis.shape81(sku,g,binary,viewer==="folded"?"folded":"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);
-      return {...built,output,materials:g.materials,revision:81}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    g.asset.generator='AUREN V81 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V81. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:81}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=810");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker81.js?v=810');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren81={upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V150. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js')}
- function upgrade(built,sku,viewer=false){
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    globalThis.shape150(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:150}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    g.asset.generator='AUREN V150 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V150. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:150}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=1500");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker150.js?v=1500');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren150={upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V300. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js');require('./finish300.js');require('./shape300.js')}
- function upgrade(built,sku,viewer=false){
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    globalThis.shape300(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);globalThis.finish300(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:300}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    binary=globalThis.finish300(sku,g,binary,false);
-    g.asset.generator='AUREN V300 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V300. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:300}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=3000");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker300.js?v=3000');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren300={upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V500. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js');require('./finish300.js');require('./shape300.js');require('./shape500.js');require('./finish500.js')}
- function upgrade(built,sku,viewer=false){
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    globalThis.shape500(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);globalThis.finish300(sku,g,binary,true);globalThis.finish500(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:500}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    binary=globalThis.finish300(sku,g,binary,false);
-    binary=globalThis.finish500(sku,g,binary,false);
-    g.asset.generator='AUREN V500 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V500. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:500}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=5000");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker500.js?v=5000');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren500={upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V1000. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js');require('./finish300.js');require('./shape300.js');require('./shape500.js');require('./finish500.js');require('./shape1000.js');require('./finish1000.js')}
- function upgrade(built,sku,viewer=false){
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    globalThis.shape1000(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);globalThis.finish300(sku,g,binary,true);globalThis.finish500(sku,g,binary,true);globalThis.finish1000(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:1000}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    binary=globalThis.finish300(sku,g,binary,false);
-    binary=globalThis.finish500(sku,g,binary,false);
-    binary=globalThis.finish1000(sku,g,binary,false);
-    g.asset.generator='AUREN V1000 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V1000. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:1000}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=10000");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker1000.js?v=10000');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren1000={upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V1001. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js');require('./finish300.js');require('./shape300.js');require('./shape500.js');require('./finish500.js');require('./shape1000.js');require('./finish1000.js');require('./shape1001.js');require('./finish1001.js')}
- function upgrade(built,sku,viewer=false){
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    globalThis.shape1000(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    globalThis.shape1001(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);globalThis.finish300(sku,g,binary,true);globalThis.finish500(sku,g,binary,true);globalThis.finish1000(sku,g,binary,true);globalThis.finish1001(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:1001}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    binary=globalThis.finish300(sku,g,binary,false);
-    binary=globalThis.finish500(sku,g,binary,false);
-    binary=globalThis.finish1000(sku,g,binary,false);
-    binary=globalThis.finish1001(sku,g,binary,false);
-    g.asset.generator='AUREN V1001 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V1001. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:1001}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=10010");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker1001.js?v=10010');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren1001={upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V1002. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js');require('./finish300.js');require('./shape300.js');require('./shape500.js');require('./finish500.js');require('./shape1000.js');require('./finish1000.js');require('./shape1001.js');require('./finish1001.js');require('./shape1002.js');require('./finish1002.js')}
- function upgrade(built,sku,viewer=false){
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    globalThis.shape1000(sku,g,binary,viewer==="folded"?"folded":"open");
-    globalThis.shape1001(sku,g,binary,viewer==="folded"?"folded":"open");
-    globalThis.shape1002(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);globalThis.finish300(sku,g,binary,true);globalThis.finish500(sku,g,binary,true);globalThis.finish1000(sku,g,binary,true);globalThis.finish1001(sku,g,binary,true);globalThis.finish1002(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:1002}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    binary=globalThis.finish300(sku,g,binary,false);
-    binary=globalThis.finish500(sku,g,binary,false);
-    binary=globalThis.finish1000(sku,g,binary,false);
-    binary=globalThis.finish1001(sku,g,binary,false);
-    binary=globalThis.finish1002(sku,g,binary,false);
-    g.asset.generator='AUREN V1002 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V1002. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:1002}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=10020");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker1002.js?v=10020');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren1002={upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V1003. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js');require('./finish300.js');require('./shape300.js');require('./shape500.js');require('./finish500.js');require('./shape1000.js');require('./finish1000.js');require('./shape1001.js');require('./finish1001.js');require('./shape1002.js');require('./finish1002.js');require('./shape1003.js');require('./finish1003.js')}
- const pilot=sku=>/^auren-(001|015|034|058|090)$/.test(sku);
- function upgrade(built,sku,viewer=false){
-    if(!pilot(sku))throw Error("Pilih salah satu dari lima model V1003.");
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    if(sku!=="auren-001"&&sku!=="auren-034"){
-    globalThis.shape1000(sku,g,binary,viewer==="folded"?"folded":"open");
-    globalThis.shape1001(sku,g,binary,viewer==="folded"?"folded":"open");
-    globalThis.shape1002(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    }
-    globalThis.shape1003(sku,g,binary,typeof viewer==="string"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);globalThis.finish300(sku,g,binary,true);globalThis.finish500(sku,g,binary,true);globalThis.finish1000(sku,g,binary,true);globalThis.finish1001(sku,g,binary,true);globalThis.finish1002(sku,g,binary,true);globalThis.finish1003(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:1003}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    binary=globalThis.finish300(sku,g,binary,false);
-    binary=globalThis.finish500(sku,g,binary,false);
-    binary=globalThis.finish1000(sku,g,binary,false);
-    binary=globalThis.finish1001(sku,g,binary,false);
-    binary=globalThis.finish1002(sku,g,binary,false);
-    binary=globalThis.finish1003(sku,g,binary,false);
-    g.asset.generator='AUREN V1003 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V1003. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:1003}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,sku==="auren-001"?{...p,steps:[]}:p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer,sku==="auren-001"),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=10030");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker1003.js?v=10030');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren1003={pilot,upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V1004. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js');require('./finish300.js');require('./shape300.js');require('./shape500.js');require('./finish500.js');require('./shape1000.js');require('./finish1000.js');require('./shape1001.js');require('./finish1001.js');require('./shape1002.js');require('./finish1002.js');require('./shape1003.js');require('./finish1003.js');require('./shape1004.js');require('./finish1004.js')}
- const pilot=sku=>/^auren-(001|015|034|058|090)$/.test(sku);
- function upgrade(built,sku,viewer=false){
-    if(!pilot(sku))throw Error("Pilih salah satu dari lima model V1004.");
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    if(sku!=="auren-001"&&sku!=="auren-034"){
-    globalThis.shape1000(sku,g,binary,viewer==="folded"?"folded":"open");
-    globalThis.shape1001(sku,g,binary,viewer==="folded"?"folded":"open");
-    globalThis.shape1002(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    }
-    globalThis.shape1003(sku,g,binary,typeof viewer==="string"?viewer:"open");globalThis.shape1004(sku,g,binary,typeof viewer==="string"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);globalThis.finish300(sku,g,binary,true);globalThis.finish500(sku,g,binary,true);globalThis.finish1000(sku,g,binary,true);globalThis.finish1001(sku,g,binary,true);globalThis.finish1002(sku,g,binary,true);globalThis.finish1003(sku,g,binary,true);globalThis.finish1004(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:1004}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    binary=globalThis.finish300(sku,g,binary,false);
-    binary=globalThis.finish500(sku,g,binary,false);
-    binary=globalThis.finish1000(sku,g,binary,false);
-    binary=globalThis.finish1001(sku,g,binary,false);
-    binary=globalThis.finish1002(sku,g,binary,false);
-    binary=globalThis.finish1003(sku,g,binary,false);binary=globalThis.finish1004(sku,g,binary,false);
-    g.asset.generator='AUREN V1004 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V1004. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:1004}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,sku==="auren-001"?{...p,steps:[]}:p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer,sku==="auren-001"),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=10040");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker1004.js?v=10040');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren1004={pilot,upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><script>
-// GLB V1005. Keep the V55 builder and all legacy exporters intact.
-(()=>{
- const node=typeof module!=="undefined"&&module.exports;
- if(node){require('./shape150.js');require('./material80.js');require('./finish81.js');require('./finish150.js');require('./finish300.js');require('./shape300.js');require('./shape500.js');require('./finish500.js');require('./shape1000.js');require('./finish1000.js');require('./shape1001.js');require('./finish1001.js');require('./shape1002.js');require('./finish1002.js');require('./shape1003.js');require('./finish1005.js');require('./shape1004.js');require('./finish1004.js')}
- const pilot=sku=>/^auren-(001|015|034|058|090)$/.test(sku);
- function upgrade(built,sku,viewer=false){
-    if(!pilot(sku))throw Error("Pilih salah satu dari lima model V1005.");
-    const {output}=built,head=new DataView(output),jl=head.getUint32(12,true);
-    const g=JSON.parse(new TextDecoder().decode(new Uint8Array(output,20,jl)));
-    if(g.nodes[0].extras.sku!==sku)throw Error('Model tidak sesuai');
-    let binary=new Uint8Array(output,28+jl);
-    if(sku!=="auren-001"&&sku!=="auren-034"){
-    globalThis.shape1000(sku,g,binary,viewer==="folded"?"folded":"open");
-    globalThis.shape1001(sku,g,binary,viewer==="folded"?"folded":"open");
-    globalThis.shape1002(sku,g,binary,viewer==="folded"||viewer==="raised"?viewer:"open");
-    }
-    globalThis.shape1003(sku,g,binary,typeof viewer==="string"?viewer:"open");globalThis.shape1004(sku,g,binary,typeof viewer==="string"?viewer:"open");
-    if(viewer&&globalThis.view81){
-      globalThis.view81(sku,g,binary);globalThis.finish150(sku,g,binary,true);globalThis.finish300(sku,g,binary,true);globalThis.finish500(sku,g,binary,true);globalThis.finish1000(sku,g,binary,true);globalThis.finish1001(sku,g,binary,true);globalThis.finish1002(sku,g,binary,true);globalThis.finish1005(sku,g,binary,true);globalThis.finish1004(sku,g,binary,true);
-      return {...built,output,materials:g.materials,revision:1005}
-    }
-    // The interactive pass uses the same positions and the native scene material library.
-    binary=globalThis.finish81(sku,g,globalThis.material80(sku,g,binary));
-    binary=globalThis.finish150(sku,g,binary,false);
-    binary=globalThis.finish300(sku,g,binary,false);
-    binary=globalThis.finish500(sku,g,binary,false);
-    binary=globalThis.finish1000(sku,g,binary,false);
-    binary=globalThis.finish1001(sku,g,binary,false);
-    binary=globalThis.finish1002(sku,g,binary,false);
-    binary=globalThis.finish1005(sku,g,binary,false);binary=globalThis.finish1004(sku,g,binary,false);
-    g.asset.generator='AUREN V1005 • Studio 3D';
-    g.nodes[0].extras.note='Rekonstruksi visual V1005. Dimensi digital, cek dimensi fisik pada acuan.';
-    const enc=new TextEncoder().encode(JSON.stringify(g)),len=(enc.length+3)&~3,bytes=(binary.length+3)&~3;
-    const out=new Uint8Array(28+len+bytes),v=new DataView(out.buffer);
-    for(const [offset,n] of [[0,0x46546c67],[4,2],[8,out.byteLength],[12,len],[16,0x4e4f534a],[20+len,bytes],[24+len,0x004e4942]])v.setUint32(offset,n,true);
-    out.fill(32,20,20+len);out.set(enc,20);out.set(binary,28+len);
-    return {...built,output:out.buffer,revision:1005}
- }
- if(node){
-   const base=require('./precision55.js');
-   module.exports={upgrade,build:(buf,sku,p,m)=>upgrade(base.build(buf,sku,sku==="auren-001"?{...p,steps:[]}:p,m),sku)};
-   return
- }
- const sync=async(buf,sku,viewer)=>upgrade(await Auren55.model(buf,sku,viewer,sku==="auren-001"),sku,viewer);
- if(typeof document==='undefined'){
-   self.onmessage=async({data:{id,buf,sku,viewer}})=>{
-     try{if(!viewer&&!globalThis.material80)importScripts("material80.js?v=10050");const result=await sync(buf,sku,viewer);postMessage({id,result},[result.output])}
-     catch(e){postMessage({id,error:e.message})}
-   };
-   return
- }
- let worker=null,failed=false,seq=0,idle;
- const jobs=new Map();
- function close(){worker?.terminate();worker=null}
- function fail(){
-   failed=true;close();
-   for(const job of jobs.values())job.reject(Error('Worker tidak tersedia'));
-   jobs.clear()
- }
- function threaded(buf,sku,viewer,signal){
-   return new Promise((resolve,reject)=>{
-     if(signal?.aborted)return reject(signal.reason);
-     if(!worker){
-       worker=new Worker('js/worker1005.js?v=10050');
-       worker.onerror=fail;worker.onmessageerror=fail;
-       worker.onmessage=({data:{result,error,id}})=>{
-          const job=jobs.get(id);jobs.delete(id);
-          if(job){if(error)job.reject(Error(error));else job.resolve(result)}
-          if(!jobs.size){clearTimeout(idle);idle=setTimeout(close,45000)}
-       };
-     }
-     clearTimeout(idle);
-     const copy=buf.slice(0),id=++seq;
-     const abort=()=>{jobs.delete(id);reject(signal.reason)};
-     signal?.addEventListener('abort',abort,{once:true});
-     const wrap=fn=>v=>{signal?.removeEventListener('abort',abort);fn(v)};
-     jobs.set(id,{resolve:wrap(resolve),reject:wrap(reject)});
-     try{worker.postMessage({id,buf:copy,sku,viewer},[copy])}catch{fail()}
-   })
- }
- window.Auren1005={pilot,upgrade,async model(buf,sku,viewer=false,signal){
-   if(!failed&&window.Worker){
-     try{return await threaded(buf,sku,viewer,signal)}
-     catch(e){if(signal?.aborted)throw e}
-   }
-   await window.engine81?.();return sync(buf,sku,viewer)
- }};
-})();
-
-</script><style>
+</style><style>
 #orbit500{position:fixed;inset:0;z-index:10050;color:#232722;background:#e7e6e1;font:500 14px/1.4 "DM Sans",sans-serif;isolation:isolate;transition:opacity .12s ease-out;overflow:hidden}
 #orbit500 canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;display:block;touch-action:none}
 #orbit500 canvas:active{cursor:grabbing}
@@ -11949,31 +11056,21 @@ return self.fzstd})();
   if(window.loadEditor1003)return window.loadEditor1003.catch(()=>{window.loadEditor1003=null;return load()})
   if(!pending)pending=new Promise((resolve,reject)=>{
     const s=document.createElement("script")
-    s.src="js/studio30.js?v=10231"
+    s.src="js/studio30.js?v=10232"
     s.onload=()=>window.auren30?resolve():reject(Error("studio"))
     s.onerror=()=>reject(Error("studio"))
     document.head.append(s)
   }).catch(e=>{pending=null;throw e})
   return pending
  }
-
- function launch(trigger,options={}){
-  const u=new URL('studio.html',document.baseURI);
-  const sku=options.sku||options.ids?.[0];
-  if(sku)u.searchParams.set('produk',sku);
-  if(options.theme)u.searchParams.set('ruang',options.theme);
-  if(options.photo)u.searchParams.set('foto',options.photo);
-  if(options.exploded)u.searchParams.set('urai','1');
-  if(options.reduced)u.searchParams.set('ringan','1');
-  window.open(u.href,'_blank','noopener');
- }
+ function launch(trigger,options={}){return window.aurenInline(trigger,options)}
  window.aurenBuild=launch
  document.addEventListener("click",e=>{
   const b=e.target.closest('[data-desk30]')
   if(!b)return
   e.preventDefault()
   const sku=b.dataset.desk30
-  launch(b,sku?{sku}:undefined)
+  launch(b,sku?{sku}:b.dataset.theme?{theme:b.dataset.theme}:undefined)
  })
  const params=new URLSearchParams(location.search)
  const releaseCover=()=>document.documentElement.removeAttribute('data-studio-entry')
@@ -11999,7 +11096,7 @@ return self.fzstd})();
    return
   }
   const sku=params.get('produk')
-  launch(null,{reduced:params.get('ringan')==='1',sku:sku&&get(sku)?.active!==false&&get(sku)?sku:'',theme:params.get('ruang'),photo:Math.max(0,parseInt(params.get('foto'),10)||0),exploded:params.get('urai')==='1'})
+  launch(null,{ids:window.auHost?.opts?.ids,reduced:params.get('ringan')==='1',sku:sku&&get(sku)?.active!==false&&get(sku)?sku:'',theme:params.get('ruang'),photo:Math.max(0,parseInt(params.get('foto'),10)||0),exploded:params.get('urai')==='1'})
  };
  const enter1008=()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start300,{once:true});else start300()};
  if(direct&&window.resources1008)window.resources1008.then(enter1008,()=>{});else enter1008()
@@ -12299,13 +11396,49 @@ return self.fzstd})();
   const root=new URL('studio.html',document.baseURI);
   const pre=document.createElement('link');pre.rel='preconnect';pre.href=root.origin;document.head.append(pre);
   if(root.origin===location.origin){
-   const doc=document.createElement('link');doc.rel='prefetch';doc.as='document';doc.href=root.href;document.head.append(doc)
+   const doc=document.createElement('link');doc.rel='prefetch';doc.as='document';doc.href=root.href+'?semat=2';document.head.append(doc)
   }
  }
  for(const type of ['pointerover','focusin','touchstart'])document.addEventListener(type,warm,{passive:true});
 })();
 </script>
 <style>@supports(content-visibility:auto){#products>article:nth-child(n+9){content-visibility:auto;contain-intrinsic-block-size:auto 410px}}</style>
+<style>
+html[data-studio-open],html[data-studio-open] body{overflow:hidden!important;overscroll-behavior:none}
+html[data-studio-open] body *:not(#aurenRoom,#aurenRoom *){animation-play-state:paused!important}
+#aurenRoom{position:fixed!important;inset:0!important;margin:0!important;padding:0!important;max-width:none!important;max-height:none!important;width:100%!important;height:100%!important;height:100dvh!important;background:#f6f5f1;border:0!important;border-radius:0!important;color:#1c211e;box-shadow:none!important;animation:none!important;transition:none!important;overflow:hidden;transform:none!important}
+#aurenRoom::backdrop{background:#f6f5f1}
+#aurenRoom iframe{display:block;border:none;width:100%;height:100%;background:#f6f5f1}
+#aurenRoom .au-load{position:absolute;inset:0;background:#f6f5f1;display:grid;place-items:center;text-align:center;padding:1rem;z-index:1;transition:opacity .18s linear,visibility .18s}
+#aurenRoom[data-live] .au-load{opacity:0;visibility:hidden;pointer-events:none}
+#aurenRoom .au-back,#aurenRoom .au-again{border-radius:24px;padding:12px 18px;border:1px solid #dcd9d0;font:600 14px/1.5 "DM Sans",Arial,sans-serif;background:#fff;color:#242924}
+#aurenRoom .au-back{position:absolute;top:calc(18px + env(safe-area-inset-top));left:18px}
+#aurenRoom .au-again{color:white;background:#25362d}
+#aurenRoom .au-brand{font:800 46px/1 "Instrument Sans",Arial,sans-serif;letter-spacing:-.095em}
+#aurenRoom .au-brand span{color:#aa3a15}
+#aurenRoom .au-bar{height:3px;width:172px;overflow:hidden;margin:25px auto 16px;border-radius:10px;background:#e1ded7}
+#aurenRoom .au-bar:before{content:"";display:block;width:40%;height:100%;background:#b3411b;border-radius:10px;animation:au-glide 1.3s infinite ease-in-out}
+#aurenRoom[data-error] .au-bar:before{animation:none;width:100%}
+#aurenRoom p{max-width:340px;font-size:15px;color:#4b514a}
+@keyframes au-glide{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}
+@media(prefers-reduced-motion:reduce){#aurenRoom .au-bar:before{animation:none;width:100%}#aurenRoom .au-load{transition:none}}
+@media(min-width:990px) and (max-width:1230px){#siteHeader .mast-nav [data-desk30]{display:inline-flex}#siteHeader .mast-nav [data-nav-to=about]{display:none}}
+@media(min-width:990px) and (max-width:1080px){#siteHeader .mast-nav [data-nav-to=home]{display:none}}
+#toolsDialog .au-archive{margin:8px 0 12px;color:#51564f}
+#toolsDialog .au-archive summary{font-size:14px;cursor:pointer;padding:12px 0;font-weight:600}
+#toolsDialog .au-archive a{font-size:13px;display:block;padding:8px 0}
+#toolsDialog .au-archive a:hover{text-decoration:underline}
+#toolsDialog .au-rooms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 14px}
+#toolsDialog .au-rooms button{padding:10px;min-height:42px;border-radius:11px;border:1px solid #e1dfd7;font-size:13px;font-weight:550;background:#f9f8f4;justify-content:flex-start}
+#toolsDialog .au-rooms button:hover{background:#f5eae2;color:#8e3211}
+#toolsDialog .au-rooms button:focus-visible{outline:2px solid #a03c15;outline-offset:1px}
+@media(max-width:365px){#toolsDialog .au-rooms{grid-template-columns:1fr}}
+html[data-library-open],html[data-library-open] body{overflow:hidden!important;overscroll-behavior:none}
+#auLibrary[open]{display:grid;grid-template-rows:auto minmax(0,1fr);position:fixed!important;inset:0!important;width:100%!important;height:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:0!important;transform:none!important;background:#fbfaf6;animation:none!important}
+#auLibrary div{padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid #e1dfd7}
+#auLibrary button{border:0;color:#fff;background:#24342d;min-height:40px;padding:0 20px;border-radius:22px;font-size:14px;font-weight:600}
+#auLibrary iframe{display:block;width:100%;height:100%;border:0}
+</style>
 <link rel="preconnect" href="https://auren-v40-studio.caringanz.chatgpt.site">
 </head><body>
 <div id="aurenAtmosphere" aria-hidden="true"><i class="lq-daylight"></i></div>
@@ -12573,7 +11706,7 @@ return self.fzstd})();
 <button type="button" data-store-go="admin">Admin demo</button>
 </div></section><section><h3>Memilih perangkat</h3>
 <button id="openBuilder">Susun setup</button><button id="openFinder">Cari sesuai kebutuhan <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button id="openCompareFeature">Bandingkan spesifikasi <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button data-v3="swipe">Bandingkan foto <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button data-v3="compat">Periksa kompatibilitas <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button id="openAssistant">Tanya Auren <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button data-v3="price">Riwayat harga <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button>
-</section><section><h3>Ruang kerja</h3><a href="hasil1023.html">8 pembaruan V1023</a><a href="hasil1022.html">8 pembaruan V1022</a><a href="hasil1021.html">15 pembaruan V1021</a><a href="hasil1020.html">5 pembaruan V1020</a><a href="hasil1019.html">8 pembaruan V1019</a><a href="hasil1018.html">50 rekonstruksi V1018</a><a href="hasil1013.html">52 rekonstruksi V1013</a><a href="hasil1012.html">53 rekonstruksi V1012</a><a href="hasil1011.html">58 revisi V1011</a><a href="hasil1010.html">58 revisi V1010</a><a href="hasil1009.html">58 pembaruan V1009</a><a href="hasil1008.html">58 pembaruan V1008</a><a href="hasil1007.html">100 model V1007</a><a href="bentuk1006.html">5 produk percontohan V1006</a><a href="aset1005.html">Studi bahan V1005</a><a href="hasil1004.html">Arsip V1004</a><a href="hasil1003.html">Arsip V1003</a><a href="uji1002.html#allTargets">Arsip siluet V1002</a><a href="koleksi.html">Koleksi 3D V1018</a><button type="button" data-desk30="" aria-haspopup="dialog"><svg width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.6l9.3 5"/></svg>Studio 3D</button><button id="ambOpen" type="button" aria-haspopup="dialog">Suasana tampilan <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M2 18h20M6 14a6 6 0 0112 0M12 2v3M3 5l2 2m16-2-2 2M2 13h1m18 0h1"/></svg></button><button data-v3="studio">Studio meja virtual <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button id="workspaceBtn">Workspace katalog <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button data-v3="scanner">Pindai kode produk <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button data-v3="rewards">Poin dan pencapaian <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button id="commandBtn">Pintasan perintah <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button type="button" data-v3="onehand" class="hand-shortcut">Mode satu tangan</button><button id="buyerDirectory">Direktori pembeli demo (PDF)</button><button id="ordersBtn">Riwayat pesanan <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button></section></div></div></dialog>
+</section><section><h3>Ruang kerja</h3><button type="button" data-desk30="" aria-haspopup="dialog"><svg width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.6l9.3 5"/></svg>Studio 3D</button><div class="au-rooms" role="group" aria-label="Pilih ruang Studio 3D"><button type="button" data-desk30="" data-theme="gaming" aria-haspopup="dialog">Gaming</button><button type="button" data-desk30="" data-theme="japandi" aria-haspopup="dialog">Japandi</button><button type="button" data-desk30="" data-theme="loft" aria-haspopup="dialog">Industrial</button><button type="button" data-desk30="" data-theme="studio" aria-haspopup="dialog">Studio terang</button><button type="button" data-desk30="" data-theme="dark" aria-haspopup="dialog">Eksekutif</button><button type="button" data-desk30="" data-theme="blank" aria-haspopup="dialog">Ruang kosong</button></div><details class="au-archive"><summary>Arsip dan hasil pengujian</summary><a href="koleksi.html">Koleksi dan unduhan 3D</a><a href="hasil1023.html">8 pembaruan V1023</a><a href="hasil1022.html">8 pembaruan V1022</a><a href="hasil1021.html">15 pembaruan V1021</a><a href="hasil1020.html">5 pembaruan V1020</a><a href="hasil1019.html">8 pembaruan V1019</a><a href="hasil1018.html">50 rekonstruksi V1018</a><a href="hasil1013.html">52 rekonstruksi V1013</a><a href="hasil1012.html">53 rekonstruksi V1012</a><a href="hasil1011.html">58 revisi V1011</a><a href="hasil1010.html">58 revisi V1010</a><a href="hasil1009.html">58 pembaruan V1009</a><a href="hasil1008.html">58 pembaruan V1008</a><a href="hasil1007.html">100 model V1007</a><a href="bentuk1006.html">5 produk percontohan V1006</a><a href="aset1005.html">Studi bahan V1005</a><a href="hasil1004.html">Arsip V1004</a><a href="hasil1003.html">Arsip V1003</a><a href="uji1002.html#allTargets">Arsip siluet V1002</a></details><button id="ambOpen" type="button" aria-haspopup="dialog">Suasana tampilan <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M2 18h20M6 14a6 6 0 0112 0M12 2v3M3 5l2 2m16-2-2 2M2 13h1m18 0h1"/></svg></button><button data-v3="studio">Studio meja 2D <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button id="workspaceBtn">Workspace katalog <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button data-v3="scanner">Pindai kode produk <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button data-v3="rewards">Poin dan pencapaian <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button id="commandBtn">Pintasan perintah <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button><button type="button" data-v3="onehand" class="hand-shortcut">Mode satu tangan</button><button id="buyerDirectory">Direktori pembeli demo (PDF)</button><button id="ordersBtn">Riwayat pesanan <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></button></section></div></div></dialog>
 <div id="adminView" class="admin hidden"></div>
 <dialog id="detailDialog" aria-label="Detail produk"><div class="modal" id="detailContent"></div></dialog>
 <dialog id="cartDialog" aria-label="Keranjang dan pesanan"><div class="modal" id="cartContent"></div></dialog>
@@ -12602,7 +11735,7 @@ return self.fzstd})();
   <button data-v3="home" aria-label="Beranda"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><small>Beranda</small></button>
   <button data-v3="catalog" aria-label="Katalog"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg><small>Katalog</small></button>
   <button data-v3="scanner" aria-label="Pindai produk"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg><small>Pindai</small></button>
-  <button data-v3="studio" aria-label="Setup Studio"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M9 21V9" /></svg><small>Studio</small></button>
+  <button type="button" data-desk30="" aria-label="Studio 3D" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.6l9.3 5"/></svg><small>Studio 3D</small></button>
   <button type="button" data-tools aria-haspopup="dialog" aria-controls="toolsDialog" aria-label="Menu dan alat belanja"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><small>Menu</small></button>
   <button data-v3="onehand" id="oneHandToggle" aria-label="Mode satu tangan"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></svg><small>1 tangan</small></button>
 </nav>
@@ -21574,7 +20707,20 @@ window.aurenOptimize = function aurenOptimize(rows, budget) {
       return await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.94))
     }finally{canvas.width=canvas.height=1}
   }
-  async function resize(src,token){
+  async function resize(src,token){if(location.origin!==new URL(document.baseURI).origin){
+      return new Promise(resolve=>{
+        const child=document.createElement('iframe'),channel=new MessageChannel(),url=new URL('foto-dalam.html',document.baseURI);
+        child.hidden=true;child.title='Pemrosesan foto 4K';child.setAttribute('aria-hidden','true');
+        const cancel=()=>end(null);
+        function end(blob){clearTimeout(timer);child.remove();channel.port1.close();token.removeEventListener('abort',cancel);resolve(blob)}
+        const timer=setTimeout(cancel,22000);
+        channel.port1.onmessage=e=>end(e.data instanceof Blob?e.data:null);
+        child.onload=()=>child.contentWindow?.postMessage(src,url.origin,[channel.port2]);
+        child.onerror=cancel;token.addEventListener('abort',cancel,{once:true});
+        child.src=url.href;document.body.append(child)
+      })
+    }
+
     if(script && location.protocol!=="file:" && window.Worker && window.OffscreenCanvas && window.createImageBitmap){
       const result=await new Promise(resolve=>{
         let worker,timer
@@ -21637,17 +20783,7 @@ window.aurenOptimize = function aurenOptimize(rows, budget) {
       }
     }
     window.addEventListener("error",onError,true)
-    button.title="Buka foto 4K melalui katalog AUREN daring";
-    button.setAttribute('aria-label',button.title);
-    button.textContent="Foto 4K ↗";
     button.onclick=async()=>{
-      if(location.origin!==new URL(document.baseURI).origin){
-       const dest=new URL(document.baseURI);
-       dest.hash=location.hash;
-       window.open(dest.href,'_blank','noopener');
-       status.textContent='Gunakan Foto 4K pada halaman produk di tab AUREN.';
-       return;
-      }
       if(controller){release();return}
       controller=new AbortController()
       const {signal}=controller
